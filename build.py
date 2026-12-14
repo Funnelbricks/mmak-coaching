@@ -11,6 +11,7 @@ from html import escape as esc
 ROOT = pathlib.Path(__file__).parent
 
 CAL = ""  # Calendly link. Empty = the kennismaken page shows the WhatsApp card instead of an agenda.
+KVK = ""  # KvK-nummer. Empty = the footer and the legal pages leave the line out, never a placeholder.
 LIVE = False  # True at go-live: canonical to the own domain, robots open, noindex off.
 
 BASE = "https://mmakcoaching.nl/" if LIVE else "https://funnelbricks.github.io/mmak-coaching/"
@@ -197,10 +198,11 @@ def nav_html(slug):
 
 def foot_html():
     pages = "".join(f'<a href="{s}.html">{t}</a>' for s, t in NAV)
+    kvk = f" &middot; KvK {KVK}" if KVK else ""  # leeg = regel weglaten, nooit een plaatshouder tonen
     return f"""<footer class="site-foot" data-dark>
 <div class="wrap foot-cta"><div><h2 class="h2">Waar wil jij <em>aan werken?</em></h2>
 <p class="sub">Stuur me een bericht via WhatsApp. We bespreken je doel en kijken of coaching bij je past.</p></div>
-{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}</div>
+<div class="foot-cta-r">{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}{PRIV_NOOT}</div></div>
 <div class="wrap foot-grid">
 <div class="foot-brand">{logo()}<p>Online coaching met Mitchell Mak. Persoonlijke begeleiding bij training en voeding, met check-ins in de Everfit app.</p>
 <div class="soc"><a href="{IG_URL}" target="_blank" rel="noopener" aria-label="Instagram">{icon('instagram-logo')}</a>
@@ -211,8 +213,9 @@ def foot_html():
 <a href="tel:{TEL}">Bellen {TEL_TXT}</a><a href="{IG_URL}" target="_blank" rel="noopener">Instagram @mitchellmakk</a>
 <a href="{REVIEW_URL}" target="_blank" rel="noopener">Schrijf een Google-review</a><span>Personal training in Den Haag op aanvraag</span></div>
 </div>
-<div class="wrap foot-bar"><span>&copy; {YEAR} {SITE}</span>
-<nav aria-label="Juridisch"><a href="privacy.html">Privacy</a>
+<div class="wrap foot-bar"><span>&copy; {YEAR} {SITE}{kvk}</span>
+<nav aria-label="Juridisch"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a>
+<a href="algemene-voorwaarden.html">Voorwaarden</a><a href="disclaimer.html">Disclaimer</a>
 <button class="foot-cc" type="button" data-cc="open">Cookie-instellingen</button></nav>
 <a class="powered" href="https://funnelbricks.com" target="_blank" rel="noopener">Powered by <img src="img/funnelbricks.svg" alt="" width="17" height="17"><b>Funnelbricks</b></a></div></footer>"""
 
@@ -468,6 +471,10 @@ def row_head(eyebrow, title, link=None, nav=True):
     return (f'<div class="row-head" data-rv><div><p class="eyebrow">{eyebrow}</p><h2 class="h2">{title}</h2>{more}</div>{right}</div>')
 
 
+PRIV_NOOT = ('<p class="priv-noot">Door contact op te nemen ga je akkoord met de '
+             '<a href="privacy.html">privacyverklaring</a>.</p>')
+
+
 def booking_box():
     """Rule 1: no Calendly link yet -> a clean WhatsApp card, never a broken iframe."""
     head = ('<div class="book-h"><span><b>Plan je kennismaking</b>'
@@ -477,7 +484,7 @@ def booking_box():
                 f'<div class="book-body"><p class="book-lead">Plan je kennismaking via WhatsApp. Stuur me een bericht, '
                 f'dan bespreken we je doel en kijken we samen of coaching bij je past.</p>'
                 f'{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}'
-                f'<p class="book-note">Liever bellen? {TEL_TXT}</p></div></div>')
+                f'<p class="book-note">Liever bellen? {TEL_TXT}</p>{PRIV_NOOT}</div></div>')
     return (f'<div class="book" id="plannen">{head}'
             f'<div class="calendly-inline-widget" data-url="{CAL}?hide_gdpr_banner=1" style="min-width:280px;height:680px"></div>'
             f'<script src="https://assets.calendly.com/assets/external/widget.js" async></script></div>')
@@ -540,7 +547,7 @@ def consent_html():
     return f"""<aside class="cc" id="cc" hidden aria-label="Cookiemelding">
 <div class="cc-card" data-dark><p class="cc-h">Cookies op deze site</p>
 <p class="cc-t">Noodzakelijke opslag houdt de site werkend en onthoudt je keuze. Video's van YouTube laden alleen als
-je externe media accepteert. Meer lezen? Dat staat in de <a href="privacy.html">privacyverklaring</a>.</p>
+je externe media accepteert. Meer lezen? Dat staat in de <a href="cookies.html">cookieverklaring</a>.</p>
 <div class="cc-acts">{acts}</div></div></aside>
 <div class="cc-dlg" id="cc-dlg" hidden><div class="cc-bd" data-cc="close"></div>
 <div class="cc-box" data-dark role="dialog" aria-modal="true" aria-labelledby="cc-dlg-t">
@@ -1275,87 +1282,488 @@ def kennismaken_page():
             + section(faq_block(FAQ, title="Nog even <em>dit.</em>", aside=False), "sec sec-sand"))
 
 
-# ---------------------------------------------------------------- privacy
+# ---------------------------------------------------------------- juridische pagina's
 
-PRIVACY_BIJGEWERKT = "december 2026"
+LEGAL_DATUM = "14 december 2026"
+MAIL_LINK = f'<a href="mailto:{MAIL}">{MAIL}</a>'
+WA_LINK = f'<a href="{WA}" target="_blank" rel="noopener">WhatsApp</a>'
+AVG_LINK = ('<a href="https://www.autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">Autoriteit '
+            "Persoonsgegevens</a>")
+
+
+def legal_id(kop):
+    """Kop naar een anker voor de zijnavigatie."""
+    t = re.sub(r"<[^>]+>", "", kop).lower()
+    for a, b in [("ë", "e"), ("é", "e"), ("è", "e"), ("ï", "i"), ("ö", "o"), ("ü", "u"), ("á", "a"), ("ó", "o")]:
+        t = t.replace(a, b)
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", t)).strip("-")
+
+
+def legal_body(blokken):
+    """[(kop, [tekst of ('ul', [...])])] naar de inhoud plus de bijbehorende zijnavigatie."""
+    inhoud, nav = [], []
+    for kop, delen in blokken:
+        an = legal_id(kop)
+        nav.append(f'<li><a href="#{an}">{kop}</a></li>')
+        inhoud.append(f'<h2 id="{an}">{kop}</h2>')
+        for d in delen:
+            if isinstance(d, tuple):
+                inhoud.append("<ul>" + "".join(f"<li>{i}</li>" for i in d[1]) + "</ul>")
+            else:
+                inhoud.append(f"<p>{d}</p>")
+    return "".join(inhoud), "".join(nav)
+
+
+def legal_page(eyebrow, h1, lead, photo, alt, blokken):
+    inhoud, nav = legal_body(blokken)
+    return (phead(eyebrow, h1, lead, photo, alt, meta=f"Laatst bijgewerkt: {LEGAL_DATUM}")
+            + section(f'<div class="legal-wrap"><nav class="legal-nav" aria-label="Op deze pagina">'
+                      f'<p class="legal-nav-t">Op deze pagina</p><ol>{nav}</ol></nav>'
+                      f'<div class="legal" data-rv><p class="legal-upd">Laatst bijgewerkt: {LEGAL_DATUM}</p>'
+                      f"{inhoud}</div></div>"))
+
+
+def verwerkers():
+    """De diensten die ik inschakel. Calendly staat er alleen in als die link ook echt gezet is."""
+    lijst = [
+        "<b>Everfit.</b> De coachingsapp waarin je trainingsschema, je voedingsafspraken, je voortgang en je "
+        "check-ins staan. Ga je coachen, dan staan die gegevens daar.",
+        "<b>FormSubmit.</b> Meld je je aan voor mijn mails, dan stuurt deze dienst jouw voornaam en e-mailadres door "
+        "naar mijn mailbox.",
+        "<b>WhatsApp (Meta).</b> Stuur je me een bericht via WhatsApp, dan loopt dat gesprek via WhatsApp.",
+        "<b>Instagram (Meta).</b> Stuur je me een bericht op Instagram, dan loopt dat gesprek daar.",
+        "<b>YouTube (Google).</b> Video's op deze site laden alleen als je externe media accepteert en er daarna zelf "
+        "op klikt. Dan gaat dat via youtube-nocookie.com. Doe je dat niet, dan wordt er geen contact met YouTube "
+        "gemaakt.",
+        "<b>GitHub Pages.</b> Deze website staat bij deze hostingpartij. Bij het opvragen van een pagina verwerkt zij "
+        "technische gegevens, zoals je IP-adres.",
+        "<b>Google (e-mail).</b> Mijn mailbox draait bij Google. Mail die je me stuurt, komt daar binnen.",
+    ]
+    if CAL:
+        lijst.append("<b>Calendly.</b> Plan je een kennismaking via de agenda op deze site, dan verwerkt Calendly de "
+                     "gegevens die je daarbij invult.")
+    return lijst
 
 
 def privacy_blokken():
-    """Korte verklaring voor een eenmanszaak. Calendly staat er alleen in als die ook echt gebruikt wordt."""
-    diensten = [
-        "<b>Everfit.</b> De coachingsapp waarin je trainingsschema, je voedingsafspraken, je voortgang en je "
-        "check-ins staan. Werk je met mij samen, dan staan die gegevens daar.",
-        "<b>WhatsApp.</b> Stuur je me een bericht via WhatsApp, dan loopt dat gesprek via WhatsApp (Meta).",
-        "<b>YouTube.</b> Video's op deze site laden pas als je erop klikt, en dan via youtube-nocookie.com. Klik je "
-        "niet, dan wordt er geen contact met YouTube gemaakt.",
-        "<b>GitHub Pages.</b> Deze website wordt gehost op GitHub Pages. Bij het opvragen van een pagina verwerkt "
-        "die hostingpartij technische gegevens, zoals je IP-adres.",
-    ]
-    if CAL:
-        diensten.insert(2, "<b>Calendly.</b> Plan je een kennismaking in de agenda op deze site, dan verwerkt "
-                           "Calendly de gegevens die je daarbij invult.")
     return [
-        ("Wie verwerkt je gegevens", [
-            "MMAK Coaching (Mitchell Mak) is verantwoordelijk voor de verwerking van persoonsgegevens die via deze "
-            "website en via de coaching binnenkomen.",
-            f"Je bereikt me via WhatsApp of telefoon op {TEL_TXT}, of via Instagram.",
+        ("Wie je gegevens verwerkt", [
+            "MMAK Coaching (Mitchell Mak) is verwerkingsverantwoordelijke voor de persoonsgegevens die via deze "
+            "website en via de coaching binnenkomen. Ik ben een eenmanszaak en doe de coaching zelf.",
+            f"Je bereikt me per e-mail op {MAIL_LINK}, via {WA_LINK} of telefonisch op {TEL_TXT}.",
+        ] + ([f"MMAK Coaching staat ingeschreven bij de Kamer van Koophandel onder nummer {KVK}."] if KVK else []) + [
+            "In deze verklaring lees je welke gegevens ik verwerk, waarom ik dat doe, hoe lang ik ze bewaar en welke "
+            "rechten je hebt.",
         ]),
         ("Welke gegevens ik verwerk", [
-            "Neem je contact op, dan gaat het om je naam, je telefoonnummer of je Instagram-account en de inhoud "
-            "van je bericht.",
-            "Ga je met me coachen, dan komen daar de gegevens bij die ik nodig heb om je plan te maken en bij te "
-            "sturen: bijvoorbeeld je leeftijd, lengte, gewicht, je doel, je ervaring met trainen, de dagen waarop "
-            "je kunt trainen en wat je graag eet. Daarnaast de voortgang die je bijhoudt en wat we in de check-ins "
-            "bespreken.",
-            "Voor mijn administratie verwerk ik de gegevens die ik daarvoor nodig heb.",
+            "Dat hangt af van hoe je met me in contact komt.", ("ul", [
+                "<b>Contact.</b> Je naam, je telefoonnummer, je e-mailadres of je Instagram-account, en de inhoud "
+                "van je bericht.",
+                "<b>Aanmelding voor mijn mails.</b> Je voornaam, je e-mailadres en de plek op de site waar je je "
+                "aanmeldde. Meld je je aan vanaf de calculator, dan gaat de uitkomst van die berekening mee.",
+                "<b>Intake en coaching.</b> Je leeftijd, lengte, gewicht, je doel, je ervaring met trainen, de dagen "
+                "waarop je kunt trainen en wat je graag eet.",
+                "<b>Gezondheidsgegevens.</b> Blessures, klachten, medicijngebruik en andere dingen die van belang "
+                "zijn voor je schema. Dit zijn bijzondere persoonsgegevens en die verwerk ik alleen met jouw "
+                "uitdrukkelijke toestemming.",
+                "<b>Voortgang.</b> Je gewicht en metingen, je getrainde sets, herhalingen en gewichten, en de "
+                "voortgangsfoto's die je zelf deelt.",
+                "<b>Check-ins.</b> Wat we bespreken over je week en waar je je daarna op richt.",
+                "<b>Administratie.</b> De gegevens die bij een factuur en mijn boekhouding horen.",
+                "<b>Technische gegevens.</b> Bij het opvragen van een pagina verwerkt de hostingpartij onder meer je "
+                "IP-adres. Ik gebruik geen bezoekersstatistieken.",
+            ]),
         ]),
-        ("Waarom ik ze verwerk", [
-            "Om je vraag te beantwoorden en te kijken of coaching bij je past, om je trainings- en voedingsplan te "
-            "maken en bij te sturen, en om mijn administratie te voeren.",
+        ("Waarom ik ze verwerk en op welke grondslag", [
+            "Ik verwerk niet meer dan nodig is, en altijd met een van deze redenen:", ("ul", [
+                "<b>Uitvoering van de overeenkomst.</b> Je plan maken, bijsturen en de check-ins doen. Ook het "
+                "beantwoorden van je vragen voordat we starten valt hieronder.",
+                "<b>Toestemming.</b> Voor je gezondheidsgegevens, voor voortgangsfoto's, voor mijn mails en voor het "
+                "laden van externe media op deze site. Toestemming kun je altijd intrekken.",
+                "<b>Gerechtvaardigd belang.</b> Mijn eigen bedrijfsvoering, zoals contact onderhouden en de site "
+                "veilig en werkend houden.",
+                "<b>Wettelijke plicht.</b> Mijn administratie en de belastingaangifte.",
+            ]),
         ]),
-        ("Waar je gegevens terechtkomen", [
-            "Ik gebruik een paar diensten van anderen. Die verwerken alleen wat nodig is voor hun deel:",
-            ("ul", diensten),
+        ("Gezondheidsgegevens", [
+            "Om een schema en een voedingsplan te maken dat bij je past, kan ik gegevens over je gezondheid nodig "
+            "hebben. Die vraag ik alleen als het nodig is en verwerk ik alleen met jouw uitdrukkelijke toestemming.",
+            "Ik gebruik ze uitsluitend voor je coaching en deel ze niet met anderen. Trek je je toestemming in, dan "
+            "stop ik met het verwerken ervan. Dat kan betekenen dat ik je niet meer verantwoord kan begeleiden.",
+            "Ik ben geen arts of diëtist en stel geen diagnoses. Heb je klachten of gebruik je medicijnen, overleg "
+            "dan eerst met je arts.",
+        ]),
+        ("Voortgangsfoto's", [
+            "Voortgangsfoto's deel je zelf en ze blijven van jou. Ik gebruik ze alleen om je voortgang te beoordelen.",
+            "Ik plaats ze nooit op social media of op deze site zonder dat je daar apart toestemming voor geeft. Vraag "
+            "je me ze te verwijderen, dan doe ik dat.",
+        ]),
+        ("Hoe lang ik gegevens bewaar", [
+            "Niet langer dan nodig:", ("ul", [
+                "Berichten van mensen die uiteindelijk geen klant worden: niet langer dan nodig om de vraag af te "
+                "handelen.",
+                "Gegevens uit de coaching: zolang we samenwerken en daarna zo lang als nodig is om vragen over het "
+                "traject te kunnen beantwoorden.",
+                "Aanmeldingen voor mijn mails: totdat je je afmeldt.",
+                "Administratie: de wettelijke bewaartermijn voor de belastingdienst, die voor de meeste gegevens "
+                "zeven jaar is.",
+            ]),
+        ]),
+        ("Diensten van anderen", [
+            "Ik schakel een paar diensten in. Zij verwerken alleen wat nodig is voor hun deel en mogen jouw gegevens "
+            "niet voor zichzelf gebruiken:", ("ul", verwerkers()),
             "Verder verkoop ik je gegevens niet en deel ik ze niet met anderen, behalve als ik daar wettelijk toe "
             "verplicht ben.",
         ]),
-        ("Cookies en meten", [
-            "Deze site gebruikt geen trackingcookies en geen bezoekersstatistieken. De lettertypen staan op de "
-            "server van de site zelf.",
-            "De calculator rekent in je eigen browser. Wat je daar invult, wordt niet verstuurd en niet opgeslagen.",
-            "De Instagram-tegels zijn gewone links naar Instagram. Er laadt geen Instagram-script mee.",
+        ("Doorgifte buiten de Europese Economische Ruimte", [
+            "Een deel van deze diensten staat in de Verenigde Staten of verwerkt gegevens daar. Die doorgifte berust "
+            "op het EU-US Data Privacy Framework of op de modelcontractbepalingen van de Europese Commissie, "
+            "afhankelijk van de partij.",
+            "Wil je weten welke afspraken er voor een bepaalde dienst gelden, stuur me dan een bericht.",
         ]),
-        ("Hoe lang ik ze bewaar", [
-            "Niet langer dan nodig. Berichten van mensen die uiteindelijk geen klant worden, bewaar ik niet langer "
-            "dan nodig om de vraag af te handelen. Voor gegevens die bij mijn administratie horen, geldt de "
-            "wettelijke bewaartermijn.",
+        ("Beveiliging", [
+            "Ik beveilig je gegevens met de maatregelen die ik redelijkerwijs kan nemen: apparaten met een "
+            "schermvergrendeling, sterke wachtwoorden, waar mogelijk tweestapsverificatie en diensten die verkeer "
+            "versleutelen.",
+            "Deze website wordt via https aangeboden. Denk je dat er iets niet klopt met de beveiliging van je "
+            "gegevens? Laat het me weten, dan pak ik het op.",
+        ]),
+        ("Mijn mails en afmelden", [
+            "Meld je je aan voor mijn mails, dan krijg je tips over training, voeding en volhouden, en een seintje "
+            "als er een nieuw artikel staat. Die toestemming geef je zelf met het vinkje bij het formulier.",
+            f"Afmelden kan altijd via de afmeldlink in de mail of door me een bericht te sturen op {MAIL_LINK}. Na je "
+            "afmelding gebruik ik je adres niet meer voor mails.",
+        ]),
+        ("Cookies en vergelijkbare technieken", [
+            'Deze site gebruikt geen trackingcookies en geen bezoekersstatistieken. Wel sla ik je cookiekeuze op in '
+            'de lokale opslag van je browser. Welke dat precies zijn, staat in de <a href="cookies.html">'
+            "cookieverklaring</a>.",
+            "De calculator rekent in je eigen browser. Wat je daar invult, wordt niet verstuurd en niet opgeslagen, "
+            "tenzij je het formulier eronder zelf verstuurt.",
         ]),
         ("Je rechten", [
-            "Je mag me altijd vragen welke gegevens ik van je heb, ze laten corrigeren of laten verwijderen. Ook "
-            "kun je bezwaar maken tegen de verwerking of vragen om je gegevens over te dragen.",
-            f"Stuur daarvoor een bericht via WhatsApp of bel {TEL_TXT}. Ben je het ergens niet mee eens, dan kun je "
-            "een klacht indienen bij de Autoriteit Persoonsgegevens.",
+            "Je hebt het recht om:", ("ul", [
+                "je gegevens in te zien;",
+                "ze te laten corrigeren als ze niet kloppen;",
+                "ze te laten verwijderen;",
+                "de verwerking te laten beperken;",
+                "je gegevens in een gangbaar bestand te ontvangen of te laten overdragen;",
+                "bezwaar te maken tegen de verwerking;",
+                "een eerder gegeven toestemming in te trekken, zonder dat dit iets afdoet aan wat daarvoor gebeurde.",
+            ]),
+            f"Stuur je verzoek naar {MAIL_LINK} of via {WA_LINK}. Ik reageer zo snel als ik kan en in elk geval "
+            "binnen de wettelijke termijn van een maand. Om te voorkomen dat ik gegevens aan de verkeerde persoon "
+            "geef, kan ik je vragen je verzoek te bevestigen vanaf het adres of nummer dat ik van je heb.",
+        ]),
+        ("Klacht indienen", [
+            f"Kom je er met mij niet uit, dan kun je een klacht indienen bij de {AVG_LINK}. Dat is de "
+            "toezichthouder op privacy in Nederland.",
         ]),
         ("Wijzigingen", [
-            f"Deze verklaring is voor het laatst bijgewerkt in {PRIVACY_BIJGEWERKT}. Verandert er iets aan de manier "
-            "waarop ik met gegevens omga, dan pas ik deze tekst aan.",
+            f"Deze privacyverklaring is voor het laatst bijgewerkt op {LEGAL_DATUM}. Verandert er iets aan de manier "
+            "waarop ik met gegevens omga, dan pas ik deze tekst aan. De actuele versie staat altijd op deze pagina.",
+        ]),
+    ]
+
+
+def cookie_blokken():
+    opslag = [
+        "<b>mmak_consent.</b> Onthoudt welke categorieën je hebt geaccepteerd of geweigerd, zodat ik het niet elk "
+        "bezoek opnieuw hoef te vragen. Deze keuze vervalt na twaalf maanden, daarna vraag ik het opnieuw.",
+        "<b>mmak_popup.</b> Onthoudt dat je de uitnodiging voor mijn mails hebt gezien, zodat die hooguit eens per "
+        "dertig dagen verschijnt.",
+    ]
+    extern = [
+        "<b>YouTube.</b> Klik je op een video nadat je externe media hebt geaccepteerd, dan laadt die video via "
+        "youtube-nocookie.com. YouTube kan dan gegevens over het bekijken verwerken en opslag op je apparaat "
+        "plaatsen. Accepteer je externe media niet, dan gebeurt dat niet en zie je alleen een afbeelding.",
+    ]
+    if CAL:
+        extern.append("<b>Calendly.</b> Plan je een kennismaking via de agenda op deze site, dan plaatst Calendly "
+                      "opslag die nodig is om die agenda te laten werken.")
+    return [
+        ("Wat cookies en lokale opslag zijn", [
+            "Een cookie is een klein bestand dat een website op je apparaat zet. Lokale opslag werkt vergelijkbaar: "
+            "je browser bewaart dan iets voor de site, maar stuurt het niet bij elk bezoek mee naar een server.",
+            "Deze site plaatst zelf geen cookies. Ik gebruik alleen de lokale opslag van je browser om je keuze te "
+            "onthouden. Externe video's kunnen wel cookies plaatsen, maar alleen als jij daar toestemming voor "
+            "geeft en er zelf op klikt.",
+        ]),
+        ("Wat deze site opslaat", [
+            "Dit bewaart de site in de lokale opslag van je browser:", ("ul", opslag),
+            "Er zit geen persoonsgegeven in deze opslag waarmee ik je kan herkennen. Hij blijft op je eigen apparaat.",
+        ]),
+        ("De categorieën in de melding", [
+            "In de cookiemelding kies je zelf wat er mag:", ("ul", [
+                "<b>Noodzakelijk.</b> Nodig om de site te laten werken en om je keuze te onthouden. Deze kun je niet "
+                "uitzetten, omdat de site zonder deze opslag je keuze telkens opnieuw zou vragen.",
+                "<b>Externe media.</b> Video's van YouTube. Zet je dit uit, dan blijven video's een afbeelding met "
+                "een afspeelknop en wordt er geen verbinding met YouTube gemaakt.",
+                "<b>Marketing.</b> Hier gebruik ik op dit moment niets voor. Er staat geen advertentiepixel op deze "
+                "site. Komt die er later, dan plaats ik die alleen als je deze categorie hebt geaccepteerd.",
+            ]),
+            "Weigeren is net zo makkelijk als accepteren: beide knoppen staan naast elkaar in de melding.",
+        ]),
+        ("Externe media", [
+            "Accepteer je externe media, dan gebeurt er het volgende:", ("ul", extern),
+        ]),
+        ("Wat deze site niet doet", [
+            "Om misverstanden te voorkomen:", ("ul", [
+                "geen bezoekersstatistieken en geen analytics;",
+                "geen advertentiecookies en geen pixels van sociale netwerken;",
+                "de lettertypen staan op de server van de site zelf, er wordt niets bij een lettertypedienst "
+                "opgehaald;",
+                "de Instagram-tegels zijn gewone links naar Instagram, er laadt geen Instagram-script mee;",
+                "de calculator rekent in je eigen browser en stuurt niets door.",
+            ]),
+        ]),
+        ("Je keuze wijzigen of intrekken", [
+            "Je kunt je keuze op elk moment aanpassen. Dat verandert alleen wat er vanaf dat moment gebeurt.",
+            '<button class="btn btn-ink" type="button" data-cc="open">Cookie-instellingen openen</button>',
+            "Onderaan elke pagina staat dezelfde knop, bij <b>Cookie-instellingen</b>.",
+        ]),
+        ("Opslag wissen in je browser", [
+            "Wil je alles wissen wat deze site heeft opgeslagen, dan kan dat via de instellingen van je browser. "
+            "Zoek daar naar het onderdeel over cookies en sitegegevens. Daarna vraag ik je keuze bij je volgende "
+            "bezoek opnieuw.",
+        ]),
+        ("Wijzigingen", [
+            f"Deze cookieverklaring is voor het laatst bijgewerkt op {LEGAL_DATUM}. Zet ik later iets nieuws in, dan "
+            'pas ik deze tekst aan. Hoe ik met persoonsgegevens omga staat in de <a href="privacy.html">'
+            "privacyverklaring</a>.",
+        ]),
+    ]
+
+
+def av_blokken():
+    return [
+        ("Definities", [
+            "In deze voorwaarden bedoel ik met:", ("ul", [
+                "<b>Coach.</b> MMAK Coaching (Mitchell Mak), de gebruiker van deze voorwaarden"
+                + (f", ingeschreven bij de Kamer van Koophandel onder nummer {KVK}." if KVK else "."),
+                "<b>Client.</b> De persoon die een overeenkomst met de coach aangaat.",
+                "<b>Overeenkomst.</b> De afspraak tussen coach en client over online coaching of personal training.",
+                "<b>Diensten.</b> Online coaching met een trainingsschema, een voedingsplan en check-ins, en waar "
+                "afgesproken personal training.",
+                "<b>App.</b> De Everfit app waarin het schema, de voedingsafspraken, de voortgang en de check-ins "
+                "staan.",
+            ]),
+        ]),
+        ("Toepasselijkheid", [
+            "Deze voorwaarden gelden voor elk aanbod en elke overeenkomst tussen de coach en de client, en voor alles "
+            "wat daaruit volgt.",
+            "Afwijkende afspraken gelden alleen als we ze samen hebben vastgelegd. Eigen inkoopvoorwaarden van de "
+            "client wijs ik hierbij van de hand.",
+            "Is een deel van deze voorwaarden ongeldig, dan blijven de overige delen gewoon gelden. Voor het "
+            "ongeldige deel geldt een regeling die er qua strekking zo dicht mogelijk bij komt.",
+        ]),
+        ("Aanbod en totstandkoming", [
+            "Een aanbod is een voorstel voor de inhoud, de duur en de prijs van de begeleiding. Je ontvangt dat "
+            "aanbod per bericht of per e-mail.",
+            "De overeenkomst komt tot stand zodra je het aanbod schriftelijk of per bericht aanvaardt, of zodra ik "
+            "met jouw instemming begin met de uitvoering.",
+            "Staat er een kennelijke vergissing of verschrijving in een aanbod, dan ben ik daar niet aan gebonden.",
+        ]),
+        ("Uitvoering van de coaching", [
+            "De begeleiding is online, tenzij we iets anders afspreken. Je schema, je voedingsafspraken, je voortgang "
+            "en je check-ins staan in de app.",
+            "Ik stel je plan op aan de hand van de informatie die je me geeft: je doel, je ervaring, de dagen waarop "
+            "je kunt trainen, je voorkeuren en wat je over je gezondheid vertelt. Tijdens het traject sturen we bij "
+            "op basis van je voortgang.",
+            "Ik voer de overeenkomst uit naar beste inzicht en vermogen. Het gaat om een inspanningsverplichting: ik "
+            "zeg geen bepaald resultaat toe, omdat je uitkomst van veel dingen afhangt die ik niet in de hand heb, "
+            "zoals je eigen inzet, je herstel, je gezondheid en je omstandigheden.",
+            "Ik mag de uitvoering deels door iemand anders laten doen als dat voor een goede uitvoering nodig is. De "
+            "afspraken met jou blijven dan gewoon bij mij liggen.",
+        ]),
+        ("Wat ik van de client verwacht", [
+            "Voor een plan dat klopt, heb ik eerlijke en volledige informatie nodig. Daarom spreken we af dat je:",
+            ("ul", [
+                "juiste en volledige gegevens aanlevert, ook over je gezondheid, blessures en medicijngebruik;",
+                "wijzigingen daarin zo snel mogelijk doorgeeft;",
+                "bij twijfel over je gezondheid eerst een arts raadpleegt, en zeker bij klachten, een aandoening, "
+                "zwangerschap of medicijngebruik;",
+                "zelf stopt met een oefening zodra je pijn of ongemak voelt, en dat bij mij meldt;",
+                "de oefeningen uitvoert zoals besproken en je eigen grenzen bewaakt;",
+                "zelf verantwoordelijk blijft voor de keuzes die je maakt in training en voeding.",
+            ]),
+            "De coach is geen arts, fysiotherapeut of diëtist en stelt geen diagnoses. Advies van een behandelaar "
+            "gaat altijd voor op het schema of het voedingsplan.",
+        ]),
+        ("Betaling", [
+            "Je betaalt het bedrag dat in het aanbod of op de factuur staat, op de manier en binnen de termijn die "
+            "daarin is vermeld. Staat er geen termijn, dan geldt een betaaltermijn van veertien dagen na de "
+            "factuurdatum.",
+            "Betaal je niet op tijd, dan stuur ik je eerst een herinnering met een redelijke termijn om alsnog te "
+            "betalen. Daarna mag ik de wettelijke rente en de buitengerechtelijke incassokosten in rekening brengen "
+            "volgens de wettelijke regeling.",
+            "Bij een betalingsachterstand mag ik de begeleiding opschorten totdat je hebt betaald. Je blijft het "
+            "afgesproken bedrag dan gewoon verschuldigd.",
+        ]),
+        ("Duur, opzegging en beëindiging", [
+            "De overeenkomst loopt voor de periode die we samen hebben afgesproken en die in het aanbod of op de "
+            "factuur staat.",
+            "Opzeggen doe je schriftelijk of per bericht, tegen het einde van die periode. Is er geen periode "
+            "afgesproken, dan kunnen we allebei opzeggen met een opzegtermijn van een kalendermaand.",
+            "Beëindig je tussentijds, dan blijft de vergoeding voor de afgesproken periode verschuldigd, tenzij we "
+            "iets anders afspreken. Al geleverde begeleiding wordt niet terugbetaald.",
+            "Ik mag de overeenkomst beëindigen als je je ondanks een herinnering niet aan deze voorwaarden houdt, als "
+            "je informatie hebt achtergehouden die voor de begeleiding van belang is, of als ik je op grond van wat "
+            "ik weet niet verantwoord kan begeleiden. Ik laat dat weten met een toelichting.",
+        ]),
+        ("Herroepingsrecht voor consumenten", [
+            "Ben je consument en kwam de overeenkomst op afstand tot stand, bijvoorbeeld via WhatsApp, e-mail of deze "
+            "website, dan heb je veertien dagen bedenktijd. Binnen die termijn mag je de overeenkomst ontbinden "
+            "zonder reden.",
+            "Dat meld je me per e-mail of bericht. Je mag daarvoor het modelformulier voor herroeping gebruiken, maar "
+            "dat hoeft niet.",
+            "Wil je dat ik al tijdens de bedenktijd begin, dan vraag ik je daar uitdrukkelijk om te verzoeken. "
+            "Herroep je daarna alsnog, dan betaal je een bedrag dat evenredig is aan wat ik op dat moment al heb "
+            "geleverd.",
+            "Is de begeleiding met jouw uitdrukkelijke instemming binnen de bedenktijd volledig uitgevoerd, dan "
+            "vervalt je herroepingsrecht. Je verklaart daarmee afstand te doen van dat recht.",
+            "Na een geldige herroeping betaal ik het eventueel te veel betaalde terug binnen veertien dagen.",
+        ]),
+        ("Afspraken voor personal training", [
+            "Spreken we af voor personal training, dan geldt de afspraak voor het afgesproken tijdstip en de "
+            "afgesproken locatie.",
+            "Je kunt een afspraak tot vierentwintig uur van tevoren kosteloos verzetten of annuleren. Doe je dat "
+            "later, dan is de afspraak verschuldigd. Kun je door ziekte of overmacht niet komen, laat het dan zo snel "
+            "mogelijk weten, dan zoeken we samen naar een oplossing.",
+            "Ben je te laat, dan loopt de afspraak gewoon door tot het afgesproken eindtijdstip.",
+            "Moet ik een afspraak verzetten, dan laat ik dat zo snel mogelijk weten en plannen we een nieuw moment.",
+        ]),
+        ("Aansprakelijkheid", [
+            "Trainen en het aanpassen van je voeding brengen altijd een risico met zich mee. Je traint op eigen "
+            "verantwoordelijkheid en volgt het plan in je eigen tempo.",
+            "Ik ben alleen aansprakelijk voor schade die het directe gevolg is van een toerekenbare tekortkoming van "
+            "mijn kant. Die aansprakelijkheid is beperkt tot het bedrag dat je voor de betreffende overeenkomst hebt "
+            "betaald.",
+            "Ik ben niet aansprakelijk voor indirecte schade, zoals gederfde inkomsten, en niet voor schade die het "
+            "gevolg is van onjuiste of onvolledige informatie van jouw kant, van het negeren van advies van een arts, "
+            "of van het afwijken van het schema.",
+            "Deze beperkingen gelden niet bij opzet of bewuste roekeloosheid van mijn kant, en niet als de wet iets "
+            "anders voorschrijft.",
+            "Je meldt schade zo snel mogelijk, uiterlijk binnen twee maanden nadat je die hebt ontdekt.",
+        ]),
+        ("Overmacht", [
+            "Kan ik mijn afspraken tijdelijk niet nakomen door overmacht, zoals ziekte, uitval van diensten van "
+            "anderen of een storing, dan schuiven de verplichtingen op zolang die situatie duurt.",
+            "Duurt de overmacht langer dan twee maanden, dan mogen we allebei de overeenkomst beëindigen voor het "
+            "deel dat nog niet is uitgevoerd, zonder dat er een vergoeding verschuldigd is.",
+        ]),
+        ("Intellectueel eigendom", [
+            "De schema's, voedingsplannen, teksten, video's en andere materialen die je van mij krijgt, blijven van "
+            "mij. Je mag ze gebruiken voor jezelf, zolang de overeenkomst loopt en daarna voor je eigen training.",
+            "Delen, doorverkopen, publiceren of commercieel gebruiken mag niet zonder mijn schriftelijke toestemming.",
+        ]),
+        ("Privacy", [
+            'Hoe ik met je persoonsgegevens omga, staat in de <a href="privacy.html">privacyverklaring</a>. Daar lees '
+            "je ook hoe ik met gezondheidsgegevens en voortgangsfoto's omga en welke rechten je hebt.",
+        ]),
+        ("Klachten", [
+            f"Ben je ergens niet tevreden over, laat het me dan weten via {MAIL_LINK} of {WA_LINK}. Doe dat zo snel "
+            "mogelijk nadat je het hebt gemerkt, zodat we het nog kunnen oplossen.",
+            "Ik reageer op je klacht en we proberen er samen uit te komen. Lukt dat niet, dan staat de weg naar de "
+            "rechter open.",
+        ]),
+        ("Toepasselijk recht", [
+            "Op deze voorwaarden en op elke overeenkomst is Nederlands recht van toepassing.",
+            "Geschillen leggen we voor aan de bevoegde rechter in Nederland. Ben je consument, dan mag je binnen een "
+            "maand nadat ik me op deze bepaling beroep kiezen voor de rechter die volgens de wet bevoegd is.",
+        ]),
+        ("Wijzigingen", [
+            f"Deze voorwaarden zijn voor het laatst bijgewerkt op {LEGAL_DATUM}. Ik mag ze wijzigen voor nieuwe "
+            "overeenkomsten. Voor een lopende overeenkomst gelden de voorwaarden zoals die bij het sluiten ervan "
+            "golden, tenzij we samen iets anders afspreken.",
+        ]),
+    ]
+
+
+def disclaimer_blokken():
+    return [
+        ("Waar deze site voor is", [
+            "Op deze website deel ik algemene informatie over trainen, voeding en volhouden: in de teksten op de "
+            "pagina's, in de blogartikelen, in de calculator en in de video's.",
+            "Die informatie is algemeen van aard. Ze is niet afgestemd op jouw situatie, je gezondheid of je "
+            "voorgeschiedenis. In de coaching kijk ik wel naar jouw situatie, maar dat is iets anders dan wat je hier "
+            "leest.",
+        ]),
+        ("Geen medisch of dieetadvies", [
+            "Ik ben geen arts, fysiotherapeut of diëtist. Wat je hier leest en ziet is geen medisch advies, geen "
+            "dieetadvies en geen vervanging van een consult bij een behandelaar.",
+            "Heb je klachten, een aandoening, een blessure, gebruik je medicijnen of ben je zwanger? Overleg dan "
+            "eerst met je arts voordat je je training of je voeding aanpast. Advies van een behandelaar gaat altijd "
+            "voor.",
+            "Voel je tijdens het trainen pijn of ongemak, stop dan en zoek zo nodig hulp.",
+        ]),
+        ("De calculator", [
+            "De calculator geeft een richtlijn voor je calorieën en je eiwit per dag. Hij rekent met de formule van "
+            "Mifflin-St Jeor, een activiteitsfactor en een correctie voor je doel.",
+            "Zo'n formule is een schatting op basis van gemiddelden. Je eigen verbruik kan hoger of lager liggen. "
+            "Gebruik de uitkomst als startpunt en niet als voorschrift, en stuur bij op wat je in de praktijk ziet.",
+            "De berekening gebeurt in je eigen browser. Er wordt niets verstuurd en niets opgeslagen.",
+        ]),
+        ("Resultaten verschillen per persoon", [
+            "De voorbeelden op deze site, waaronder mijn eigen transformatie en mijn deelname aan een wedstrijd, "
+            "laten zien wat er bij die personen gebeurde. Dat zegt niets over wat jij gaat bereiken.",
+            "Je uitkomst hangt af van je startpunt, je inzet, je gezondheid, je herstel, je slaap, je werk en je "
+            "omstandigheden. Ik zeg geen bepaald resultaat toe.",
+        ]),
+        ("Reviews", [
+            "De reviews op deze site zijn echte Google-reviews die door de mensen zelf zijn geschreven. Ik neem ze "
+            "letterlijk over en pas ze niet aan. Ik plaats geen reviews die ik zelf heb geschreven of laten "
+            "schrijven, en ik betaal er niet voor.",
+            f'Je kunt ze nalezen en zelf een review achterlaten op <a href="{REVIEW_URL}" target="_blank" '
+            'rel="noopener">mijn Google-profiel</a>. Het gemiddelde cijfer op deze site komt uit die reviews.',
+        ]),
+        ("Foto's, video's en voorbeelden", [
+            "De foto's en video's op deze site zijn van mij of van mijn eigen kanalen, tenzij anders vermeld.",
+            "De schermen van de app op de homepage zijn een illustratie. Ze staan er om te laten zien hoe de app "
+            "werkt en bevatten voorbeeldoefeningen, geen echte gegevens van een client.",
+        ]),
+        ("Links naar andere websites", [
+            "Op deze site staan links naar andere websites en naar sociale netwerken, zoals Instagram, YouTube en "
+            "Google.",
+            "Ik heb geen invloed op wat daar staat of op hoe die partijen met je gegevens omgaan. Voor die websites "
+            "gelden hun eigen voorwaarden en privacyverklaring.",
+        ]),
+        ("Intellectueel eigendom", [
+            "De teksten, foto's, video's en vormgeving op deze site zijn van MMAK Coaching, tenzij anders vermeld. "
+            "Overnemen of publiceren mag alleen met mijn schriftelijke toestemming.",
+            "Een korte aanhaling met bronvermelding en een link naar de pagina mag altijd.",
+        ]),
+        ("Juistheid en wijzigingen", [
+            "Ik stel deze site met zorg samen. Toch kan er iets verouderd of onvolledig zijn. Aan de informatie op "
+            "deze site kun je geen rechten ontlenen.",
+            f"Zie je een fout? Laat het me weten via {MAIL_LINK}. Deze disclaimer is voor het laatst bijgewerkt op "
+            f"{LEGAL_DATUM}.",
         ]),
     ]
 
 
 def privacy_page():
-    out = []
-    for kop, delen in privacy_blokken():
-        out.append(f"<h2>{kop}</h2>")
-        for d in delen:
-            if isinstance(d, tuple):
-                out.append("<ul>" + "".join(f"<li>{i}</li>" for i in d[1]) + "</ul>")
-            else:
-                out.append(f"<p>{d}</p>")
-    return (phead("Privacy", "Privacy<em>verklaring.</em>", "Hoe ik omga met je gegevens.",
-                  "site-mitchell-portret", "Portret van Mitchell Mak",
-                  meta=f"Bijgewerkt in {PRIVACY_BIJGEWERKT}")
-            + section(f'<div class="legal" data-rv>{"".join(out)}</div>'))
+    return legal_page("Privacy", "Privacy<em>verklaring.</em>",
+                      "Welke gegevens ik verwerk, waarom ik dat doe en welke rechten je hebt.",
+                      "site-mitchell-portret", "Portret van Mitchell Mak", privacy_blokken())
+
+
+def cookies_page():
+    return legal_page("Cookies", "Cookie<em>verklaring.</em>",
+                      "Wat deze site in je browser opslaat, waarom dat gebeurt en hoe je je keuze aanpast.",
+                      "zee-portret-2", "Mitchell Mak aan zee", cookie_blokken())
+
+
+def voorwaarden_page():
+    return legal_page("Voorwaarden", "Algemene <em>voorwaarden.</em>",
+                      "De afspraken die gelden bij online coaching en personal training van MMAK Coaching.",
+                      "studio-donker", "Mitchell Mak in de studio", av_blokken())
+
+
+def disclaimer_page():
+    return legal_page("Disclaimer", "Dis<em>claimer.</em>",
+                      "Hoe je de informatie op deze site, in de blog, in de calculator en in de video's moet lezen.",
+                      "site-mitchell-zonsondergang", "Mitchell Mak bij zonsondergang", disclaimer_blokken())
 
 
 def pages(vids=(), igs=()):
@@ -1385,6 +1793,14 @@ def pages(vids=(), igs=()):
                         kennismaken_page()),
         "privacy": ("Privacyverklaring | " + SITE, "Hoe MMAK Coaching omgaat met je gegevens.",
                     privacy_page()),
+        "cookies": ("Cookieverklaring | " + SITE,
+                    "Wat deze site in je browser opslaat en hoe je je keuze aanpast.", cookies_page()),
+        "algemene-voorwaarden": ("Algemene voorwaarden | " + SITE,
+                                 "De afspraken bij online coaching en personal training van MMAK Coaching.",
+                                 voorwaarden_page()),
+        "disclaimer": ("Disclaimer | " + SITE,
+                       "Hoe je de informatie op deze site, in de blog en in de calculator moet lezen.",
+                       disclaimer_page()),
         **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }
     return P
@@ -1409,8 +1825,17 @@ def render(slug, title, desc, body, slugs):
                   lambda m: f'<i class="ph ph-{m[1]}"{m[2]}>{ICONS[m[1]]}</i>', html)
 
 
+LEGAL = ("privacy", "cookies", "algemene-voorwaarden", "disclaimer")
+
+
 def check(slug, html, outdir, slugs):
     assert not re.search("[—–]", html), f"{slug}: em/en dash in output"
+    if slug in LEGAL:
+        assert f"Laatst bijgewerkt: {LEGAL_DATUM}" in html, f"{slug}: geen datum 'laatst bijgewerkt'"
+        koppen = re.findall(r'<h2 id="([a-z0-9-]+)">', html)
+        links = re.findall(r'<li><a href="#([a-z0-9-]+)">', html)
+        assert koppen and links == koppen, f"{slug}: zijnavigatie dekt de h2-koppen niet"
+    assert "KvK" not in html or KVK, f"{slug}: KvK genoemd zonder nummer"
     heads = [int(m) for m in re.findall(r"<h([1-6])[ >]", html)]
     assert heads.count(1) == 1, f"{slug}: {heads.count(1)} h1 elements"
     for a, b in zip(heads, heads[1:]):

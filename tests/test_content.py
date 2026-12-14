@@ -261,6 +261,97 @@ class Mail(unittest.TestCase):
         self.assertNotIn("formsubmit.co", js)  # het adres komt uit de markup, niet uit de js
 
 
+class Juridisch(unittest.TestCase):
+    """Deel C: vier volledige documenten, zijnavigatie, datum en geen plaatshouders."""
+
+    def setUp(self):
+        build.prepare()
+        self.P = build.pages(build.youtube_videos(offline=True), build.instagram_posts())
+        self.kvk = build.KVK
+
+    def tearDown(self):
+        build.KVK = self.kvk
+
+    def html(self, slug):
+        return build.render(slug, *self.P[slug], self.P)
+
+    def test_alle_vier_bestaan(self):
+        for slug in build.LEGAL:
+            self.assertIn(slug, self.P, slug)
+
+    def test_datum_en_zijnavigatie(self):
+        for slug in build.LEGAL:
+            html = self.html(slug)
+            self.assertIn("Laatst bijgewerkt: 14 december 2026", html, slug)
+            self.assertIn('class="legal-nav" aria-label="Op deze pagina"', html, slug)
+            koppen = re.findall(r'<h2 id="([a-z0-9-]+)">([^<]+)</h2>', html)
+            links = re.findall(r'<li><a href="#([a-z0-9-]+)">([^<]+)</a></li>', html)
+            self.assertGreaterEqual(len(koppen), 8, slug)
+            self.assertEqual(links, koppen, slug)
+
+    def test_voettekst_verwijst_naar_alles(self):
+        for slug in self.P:
+            html = self.html(slug)
+            for ref in ["privacy.html", "cookies.html", "algemene-voorwaarden.html", "disclaimer.html"]:
+                self.assertIn(f'href="{"../" if "/" in slug else ""}{ref}"', html, f"{slug}: {ref}")
+            self.assertIn('data-cc="open">Cookie-instellingen</button>', html, slug)
+
+    def test_geen_kvk_zolang_het_nummer_leeg_is(self):
+        self.assertEqual(build.KVK, "")
+        for slug in self.P:
+            self.assertNotIn("KvK", self.html(slug), slug)
+            self.assertNotIn("Kamer van Koophandel", self.html(slug), slug)
+
+    def test_kvk_verschijnt_zodra_het_gezet_is(self):
+        build.KVK = "12345678"
+        P = build.pages(build.youtube_videos(offline=True), build.instagram_posts())
+        for slug in ("privacy", "algemene-voorwaarden"):
+            self.assertIn("12345678", build.render(slug, *P[slug], P), slug)
+        self.assertIn("KvK 12345678", build.render("index", *P["index"], P))
+
+    def test_geen_plaatshouders_of_adres(self):
+        for slug in build.LEGAL:
+            tekst = self.html(slug).lower()
+            for woord in ["nog in te vullen", "lorem", "xxx", "[naam]", "straat", "postcode", "vul hier"]:
+                self.assertNotIn(woord, tekst, f"{slug}: {woord}")
+
+    def test_privacy_dekt_de_verplichte_onderdelen(self):
+        html = self.html("privacy")
+        for stuk in ["Everfit", "FormSubmit", "WhatsApp", "YouTube", "GitHub Pages", "bijzondere persoonsgegevens",
+                     "uitdrukkelijke toestemming", "voortgangsfoto", "Data Privacy Framework",
+                     "modelcontractbepalingen", "Autoriteit Persoonsgegevens", "Afmelden kan altijd",
+                     "overdragen", "bezwaar", "intrekken", build.MAIL]:
+            self.assertIn(stuk, html, stuk)
+        self.assertEqual("Calendly" in html, bool(build.CAL))
+
+    def test_cookies_noemt_precies_wat_er_opgeslagen_wordt(self):
+        html = self.html("cookies")
+        for stuk in ["mmak_consent", "mmak_popup", "youtube-nocookie.com", "Noodzakelijk", "Externe media",
+                     "Marketing", "twaalf maanden", "dertig dagen"]:
+            self.assertIn(stuk, html, stuk)
+        self.assertIn('data-cc="open">Cookie-instellingen openen</button>', html)
+        self.assertNotIn("analytics</b>", html)
+
+    def test_voorwaarden_dekken_de_verplichte_onderdelen(self):
+        html = self.html("algemene-voorwaarden")
+        for stuk in ["Definities", "Toepasselijkheid", "inspanningsverplichting", "veertien dagen",
+                     "herroep", "vierentwintig uur", "Overmacht", "Intellectueel eigendom",
+                     "Nederlands recht", "arts"]:
+            self.assertIn(stuk, html, stuk)
+
+    def test_disclaimer_dekt_de_verplichte_onderdelen(self):
+        html = self.html("disclaimer")
+        for stuk in ["geen medisch advies", "Mifflin-St Jeor", "Resultaten verschillen per persoon",
+                     "Google-reviews", "Links naar andere websites", "Intellectueel eigendom"]:
+            self.assertIn(stuk, html, stuk)
+
+    def test_contactblokken_wijzen_naar_de_privacyverklaring(self):
+        noot = "Door contact op te nemen ga je akkoord met de"
+        self.assertIn(noot, build.booking_box())
+        for slug in self.P:
+            self.assertIn(noot, self.html(slug), slug)
+
+
 class Bouw(unittest.TestCase):
     def setUp(self):
         build.prepare()
