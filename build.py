@@ -1125,13 +1125,88 @@ def kennismaken_page():
             + section(faq_block(FAQ, title="Nog even <em>dit.</em>", aside=False), "sec sec-sand"))
 
 
-# Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
-STUBS = {
-    "blog": ("Blog | " + SITE, "Artikelen over afvallen, trainen en volhouden, in gewone taal.", BLOG_PAGE),
-    "privacy": ("Privacyverklaring | " + SITE, "Hoe MMAK Coaching omgaat met je gegevens.",
-                phead("Privacy", "Privacy<em>verklaring.</em>", "Hoe ik omga met je gegevens.",
-                      "site-mitchell-portret", "Portret van Mitchell Mak")),
-}
+# ---------------------------------------------------------------- privacy
+
+PRIVACY_BIJGEWERKT = "december 2026"
+
+
+def privacy_blokken():
+    """Korte verklaring voor een eenmanszaak. Calendly staat er alleen in als die ook echt gebruikt wordt."""
+    diensten = [
+        "<b>Everfit.</b> De coachingsapp waarin je trainingsschema, je voedingsafspraken, je voortgang en je "
+        "check-ins staan. Werk je met mij samen, dan staan die gegevens daar.",
+        "<b>WhatsApp.</b> Stuur je me een bericht via WhatsApp, dan loopt dat gesprek via WhatsApp (Meta).",
+        "<b>YouTube.</b> Video's op deze site laden pas als je erop klikt, en dan via youtube-nocookie.com. Klik je "
+        "niet, dan wordt er geen contact met YouTube gemaakt.",
+        "<b>GitHub Pages.</b> Deze website wordt gehost op GitHub Pages. Bij het opvragen van een pagina verwerkt "
+        "die hostingpartij technische gegevens, zoals je IP-adres.",
+    ]
+    if CAL:
+        diensten.insert(2, "<b>Calendly.</b> Plan je een kennismaking in de agenda op deze site, dan verwerkt "
+                           "Calendly de gegevens die je daarbij invult.")
+    return [
+        ("Wie verwerkt je gegevens", [
+            "MMAK Coaching (Mitchell Mak) is verantwoordelijk voor de verwerking van persoonsgegevens die via deze "
+            "website en via de coaching binnenkomen.",
+            f"Je bereikt me via WhatsApp of telefoon op {TEL_TXT}, of via Instagram.",
+        ]),
+        ("Welke gegevens ik verwerk", [
+            "Neem je contact op, dan gaat het om je naam, je telefoonnummer of je Instagram-account en de inhoud "
+            "van je bericht.",
+            "Ga je met me coachen, dan komen daar de gegevens bij die ik nodig heb om je plan te maken en bij te "
+            "sturen: bijvoorbeeld je leeftijd, lengte, gewicht, je doel, je ervaring met trainen, de dagen waarop "
+            "je kunt trainen en wat je graag eet. Daarnaast de voortgang die je bijhoudt en wat we in de check-ins "
+            "bespreken.",
+            "Voor mijn administratie verwerk ik de gegevens die ik daarvoor nodig heb.",
+        ]),
+        ("Waarom ik ze verwerk", [
+            "Om je vraag te beantwoorden en te kijken of coaching bij je past, om je trainings- en voedingsplan te "
+            "maken en bij te sturen, en om mijn administratie te voeren.",
+        ]),
+        ("Waar je gegevens terechtkomen", [
+            "Ik gebruik een paar diensten van anderen. Die verwerken alleen wat nodig is voor hun deel:",
+            ("ul", diensten),
+            "Verder verkoop ik je gegevens niet en deel ik ze niet met anderen, behalve als ik daar wettelijk toe "
+            "verplicht ben.",
+        ]),
+        ("Cookies en meten", [
+            "Deze site gebruikt geen trackingcookies en geen bezoekersstatistieken. De lettertypen staan op de "
+            "server van de site zelf.",
+            "De calculator rekent in je eigen browser. Wat je daar invult, wordt niet verstuurd en niet opgeslagen.",
+            "De Instagram-tegels zijn gewone links naar Instagram. Er laadt geen Instagram-script mee.",
+        ]),
+        ("Hoe lang ik ze bewaar", [
+            "Niet langer dan nodig. Berichten van mensen die uiteindelijk geen klant worden, bewaar ik niet langer "
+            "dan nodig om de vraag af te handelen. Voor gegevens die bij mijn administratie horen, geldt de "
+            "wettelijke bewaartermijn.",
+        ]),
+        ("Je rechten", [
+            "Je mag me altijd vragen welke gegevens ik van je heb, ze laten corrigeren of laten verwijderen. Ook "
+            "kun je bezwaar maken tegen de verwerking of vragen om je gegevens over te dragen.",
+            f"Stuur daarvoor een bericht via WhatsApp of bel {TEL_TXT}. Ben je het ergens niet mee eens, dan kun je "
+            "een klacht indienen bij de Autoriteit Persoonsgegevens.",
+        ]),
+        ("Wijzigingen", [
+            f"Deze verklaring is voor het laatst bijgewerkt in {PRIVACY_BIJGEWERKT}. Verandert er iets aan de manier "
+            "waarop ik met gegevens omga, dan pas ik deze tekst aan.",
+        ]),
+    ]
+
+
+def privacy_page():
+    out = []
+    for kop, delen in privacy_blokken():
+        out.append(f"<h2>{kop}</h2>")
+        for d in delen:
+            if isinstance(d, tuple):
+                out.append("<ul>" + "".join(f"<li>{i}</li>" for i in d[1]) + "</ul>")
+            else:
+                out.append(f"<p>{d}</p>")
+    return (phead("Privacy", "Privacy<em>verklaring.</em>", "Hoe ik omga met je gegevens.",
+                  "site-mitchell-portret", "Portret van Mitchell Mak",
+                  meta=f"Bijgewerkt in {PRIVACY_BIJGEWERKT}")
+            + section(f'<div class="legal" data-rv>{"".join(out)}</div>'))
+
 
 def pages(vids=(), igs=()):
     """slug -> (title, description, body). Built on demand so the feed is only fetched once."""
@@ -1151,13 +1226,15 @@ def pages(vids=(), igs=()):
         "videos": ("Video's | " + SITE,
                    "Alle video's van het YouTube-kanaal van Mitchell Mak en zijn Instagram-posts.",
                    videos_page(vids, igs)),
+        "blog": ("Blog | " + SITE, "Artikelen over afvallen, trainen en volhouden, in gewone taal.", BLOG_PAGE),
         "calculator": ("Calorie- en eiwitcalculator | " + SITE,
                        "Bereken een richtlijn voor je calorieën en eiwit per dag.",
                        calculator_page()),
         "kennismaken": ("Kennismaken | " + SITE,
                         "Stuur een bericht via WhatsApp. We bespreken je doel en kijken of coaching past.",
                         kennismaken_page()),
-        **STUBS,
+        "privacy": ("Privacyverklaring | " + SITE, "Hoe MMAK Coaching omgaat met je gegevens.",
+                    privacy_page()),
         **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }
     return P
