@@ -93,6 +93,9 @@ Nav: Home · Mijn verhaal · Coaching · Resultaten · Video's · Blog — CTA "
 **Run 2**
 - T4 mijn-verhaal · T5 coaching + resultaten · T6 videos · T7 blog + 3 articles · T8 calculator (+ node test) · T9 kennismaken · T10 privacy · T11 GitHub Action, OG image, JSON-LD, final full screenshot pass + Lighthouse-minded check. Commit per task.
 
+**Run 3** (brief: `docs/run3.md`)
+- A cookiebanner + instellingen + YouTube achter toestemming · B e-mailaanmelding via FormSubmit (home, artikelen, calculator, popup) · C privacy, cookies, algemene voorwaarden, disclaimer · D fixes uit Sems review (lichte afsluitband, shorts in een eigen rij). Commit per deel.
+
 ## Global constraints
 - Python stdlib only for build (pillow allowed only in a one-off script via `uv run --with pillow` for og.jpg). No npm deps in the repo.
 - `git add <explicit paths>` (never -A), commit per task, run git from repo root without `-C`, NEVER push.
@@ -100,6 +103,9 @@ Nav: Home · Mijn verhaal · Coaching · Resultaten · Video's · Blog — CTA "
 - Dutch copy, no em/en dashes, no invented facts (see Facts).
 
 ## Open items for Sem
-- Calendly link (set `CAL`).
-- Privacy text: Mitchell should have it checked.
+- Calendly link (set `CAL`). Zodra die er is: de Calendly-widget nog achter de toestemming voor externe media zetten (nu laadt hij direct, de cookie- en privacytekst noemen hem al zodra `CAL` gevuld is).
+- Privacy text: Mitchell should have it checked. Dat geldt nu voor alle vier de juridische pagina's (privacy, cookies, algemene voorwaarden, disclaimer): standaardteksten, geen juridisch advies.
+- KvK-nummer: `KVK = ""` in build.py. Zolang dat leeg is laten de voettekst en de juridische pagina's die regel weg. Adres is niet bekend en staat er bewust niet op.
+- FormSubmit: de eerste aanmelding via het formulier zet een activatiemail klaar op `mitchellmakzakelijk@gmail.com`. Mitchell moet die een keer bevestigen, daarna komen de aanmeldingen binnen. Tot die bevestiging komt er niets aan.
+- Marketing-categorie in de cookiebanner is gereserveerd: er staat nu geen pixel op de site. Komt er een Meta- of Google-pixel, dan moet die luisteren naar `window.mmakConsent('marketing')` of het `mmak:consent`-event.
 - Go-live: set `LIVE = True`, point mmakcoaching.nl DNS to Pages.

@@ -1821,7 +1821,8 @@ def prepare():
     global CSS, ICONS, VER
     CSS_SRC = (ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")
     CSS = " ".join(l.strip() for l in CSS_SRC.splitlines() if l.strip() and not l.strip().startswith("/*"))
-    VER = hashlib.md5((ROOT / "css/site.css").read_bytes() + (ROOT / "js/site.js").read_bytes()).hexdigest()[:8]
+    bron = b"".join((ROOT / f).read_bytes() for f in ["css/site.css", "js/site.js", "js/popup.js", "js/calc.js"])
+    VER = hashlib.md5(bron).hexdigest()[:8]
     ICONS = {f.stem: f.read_text(encoding="utf-8").strip().replace("<svg ", '<svg aria-hidden="true" focusable="false" ')
              for f in (ROOT / "icons").glob("*.svg")}
 
