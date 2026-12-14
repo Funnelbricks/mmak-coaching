@@ -352,6 +352,43 @@ class Juridisch(unittest.TestCase):
             self.assertIn(noot, self.html(slug), slug)
 
 
+class Opmaak(unittest.TestCase):
+    """Deel D: een afsluitende donkere CTA per pagina, en shorts buiten het 16:9-raster."""
+
+    def setUp(self):
+        build.prepare()
+        self.vids = build.youtube_videos(offline=True)
+        self.P = build.pages(self.vids, build.instagram_posts())
+
+    def test_maar_een_donkere_afsluiter(self):
+        for slug in self.P:
+            html = build.render(slug, *self.P[slug], self.P)
+            self.assertNotIn('<div class="band" data-dark', html, slug)  # paginaband is licht
+            self.assertEqual(html.count('class="wrap foot-cta"'), 1, slug)
+
+    def test_coaching_eindigt_zonder_eigen_band(self):
+        self.assertNotIn('class="band', self.P["coaching"][2])
+
+    def test_shorts_in_een_eigen_rij(self):
+        body = self.P["videos"][2]
+        lang = [v for v in self.vids if not v["short"]]
+        kort = [v for v in self.vids if v["short"]]
+        raster = body.split('<div class="vids">')[1].split("<section")[0]
+        self.assertNotIn("yt-v", raster)
+        self.assertEqual(raster.count('<div class="yt">'), len(lang))
+        self.assertEqual(body.count('<div class="yt yt-v">'), len(kort))
+        if kort:
+            self.assertIn('<p class="eyebrow">Shorts</p>', body)
+            rij = body.split('<p class="eyebrow">Shorts</p>')[1]
+            self.assertIn('<div class="row"', rij)
+            self.assertEqual(rij.count("yt-v"), len(kort))
+
+    def test_home_houdt_de_rij_met_laatste_videos(self):
+        body = self.P["index"][2]
+        self.assertIn('<div class="row"', body)
+        self.assertNotIn("yt-v", body)  # op home geen staande tegels
+
+
 class Bouw(unittest.TestCase):
     def setUp(self):
         build.prepare()

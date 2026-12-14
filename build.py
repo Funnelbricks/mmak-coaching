@@ -449,8 +449,8 @@ def ba_block(cap="Mijn eigen voor en na. Sleep de knop om te vergelijken."):
 
 
 def cta_band(title, text, acts, eyebrow="Volgende stap", cls="sec"):
-    """Donkere afgeronde band met een kop en knoppen. Sluit de inhoudelijke pagina's af."""
-    return section(f'<div class="band" data-dark data-rv><div><p class="eyebrow">{eyebrow}</p>'
+    """Afgeronde band met een kop en knoppen. Licht, zodat hij niet botst met de donkere footer-CTA."""
+    return section(f'<div class="band band-light" data-rv><div><p class="eyebrow">{eyebrow}</p>'
                    f'<h2 class="h2">{title}</h2><p>{text}</p></div>'
                    f'<div class="band-acts">{acts}</div></div>', cls)
 
@@ -976,7 +976,7 @@ def verhaal_page():
             + cta_band("Zo ziet de <em>coaching eruit.</em>",
                        "Een trainingsschema dat bij je dagen past, een voedingsplan rond wat je graag eet en "
                        "check-ins waarin we samen bijsturen.",
-                       btn("Bekijk de coaching", "coaching.html", "btn-gold", "arrow-right")
+                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
                        + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
                        eyebrow="Volgende stap", cls="sec sec-sand"))
 
@@ -1069,12 +1069,8 @@ def coaching_page():
                       f'<p>Liever samen in de gym staan? Personal training in Den Haag kan op aanvraag. Stuur me een '
                       f'bericht, dan kijken we wat er mogelijk is.</p></div>'
                       f'{btn("Vraag het via WhatsApp", WA, "btn-line", "whatsapp-logo", ext=True)}</div>'
-                      + faq_block(FAQ + FAQ_EXTRA, title="Alles wat je <em>wilt weten.</em>"), "sec sec-sand")
-            + cta_band("Begin bij <em>een gesprek.</em>",
-                       "We bespreken je doel en kijken of coaching bij je past. Daarna bepaal je zelf of je start.",
-                       btn("Kennismaken", "kennismaken.html", "btn-gold", "arrow-up-right")
-                       + btn("Bekijk de resultaten", "resultaten.html", "btn-line", "arrow-right"),
-                       eyebrow="Volgende stap"))
+                      + faq_block(FAQ + FAQ_EXTRA, title="Alles wat je <em>wilt weten.</em>"), "sec sec-sand"))
+    # Geen eigen CTA-band meer: die zei hetzelfde als de CTA-rij in de footer.
 
 
 # ---------------------------------------------------------------- resultaten
@@ -1110,19 +1106,29 @@ def resultaten_page(igs):
                       f'<p class="acts">{btn("Volg @mitchellmakk", IG_URL, "btn-ink", "instagram-logo", ext=True)}</p>'
                       f'</div>{tile}</div>')
             + cta_band("Zelf ervaren <em>hoe dit werkt?</em>",
-                       "Stuur me een bericht via WhatsApp. We bespreken je doel en kijken of coaching bij je past.",
-                       btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)
-                       + btn("Bekijk de coaching", "coaching.html", "btn-line", "arrow-right"),
+                       "In de coaching maken we een trainingsschema en een voedingsplan die bij jouw week passen, en "
+                       "sturen we in de check-ins samen bij.",
+                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
+                       + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
                        eyebrow="Volgende stap", cls="sec sec-sand"))
 
 
 # ---------------------------------------------------------------- video's
 
+def shorts_sec(shorts):
+    """Shorts staan in een eigen rij met 9:16-tegels, zodat het 16:9-raster heel blijft."""
+    if not shorts:
+        return ""
+    head = row_head("Shorts", "Korte <em>video's.</em>", nav=len(shorts) > 2)
+    return section(row([video_card(v, vertical=True) for v in shorts], "Shorts", head), "sec sec-sand")
+
+
 def videos_page(vids, igs):
-    cards = "".join(video_card(v, vertical=True) for v in vids)
+    lang = [v for v in vids if not v["short"]]
+    kort = [v for v in vids if v["short"]]
+    cards = "".join(video_card(v) for v in lang)
     tiles = "".join(ig_tile(p) for p in igs)
-    shorts = sum(1 for v in vids if v["short"])
-    telling = f"{len(vids)} video's" + (f", waarvan {shorts} short" + ("s" if shorts > 1 else "") if shorts else "")
+    telling = f"{len(vids)} video's" + (f", waarvan {len(kort)} short" + ("s" if len(kort) > 1 else "") if kort else "")
     return (phead("Video's", "Meekijken <em>in de praktijk.</em>",
                   "Trainingen, voeding en de weg naar mijn eerste wedstrijd. Nieuwe video's komen hier vanzelf bij.",
                   "backstage-coach", "Mitchell Mak backstage met zijn coach", meta=telling)
@@ -1131,18 +1137,19 @@ def videos_page(vids, igs):
                       f'<div class="sec-h-r"><p class="sub">Deze lijst komt rechtstreeks uit mijn YouTube-kanaal en '
                       f'ververst zichzelf. Klik op een video om hem hier af te spelen.</p>'
                       f'{btn("Abonneer op YouTube", YT_URL, "btn-line", "youtube-logo", ext=True)}</div></div>'
-                      f'<div class="mason mason-v">{cards}</div>')
+                      f'<div class="vids">{cards}</div>')
+            + shorts_sec(kort)
             + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Instagram</p>'
                       f'<h2 class="h2">Kijk mee <em>in de week.</em></h2></div>'
                       f'<div class="sec-h-r"><p class="sub">Een selectie van mijn posts. Elke tegel opent de post op '
                       f'Instagram.</p>'
                       f'{btn("Volg @mitchellmakk", IG_URL, "btn-line", "instagram-logo", ext=True)}</div></div>'
-                      f'<div class="ig-row ig-row-4">{tiles}</div>', "sec sec-sand")
+                      f'<div class="ig-row ig-row-4">{tiles}</div>')
             + cta_band("Liever een plan <em>dan losse tips?</em>",
                        "In de coaching maken we een trainingsschema en een voedingsplan die bij jouw week passen.",
-                       btn("Bekijk de coaching", "coaching.html", "btn-gold", "arrow-right")
+                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
                        + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
-                       eyebrow="Volgende stap"))
+                       eyebrow="Volgende stap", cls="sec sec-sand"))
 
 
 # ---------------------------------------------------------------- calculator
@@ -1222,8 +1229,8 @@ def calculator_page():
             + cta_band("Wat betekent dit <em>voor jou?</em>",
                        "Een getal is een startpunt, geen plan. In de coaching bouwen we er een voedingsplan omheen "
                        "dat past bij wat je graag eet en bij je drukke dagen.",
-                       btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)
-                       + btn("Bekijk de coaching", "coaching.html", "btn-line", "arrow-right"),
+                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
+                       + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
                        eyebrow="Volgende stap"))
 
 
