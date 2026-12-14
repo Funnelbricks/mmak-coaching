@@ -990,13 +990,89 @@ def videos_page(vids, igs):
                        eyebrow="Volgende stap"))
 
 
+# ---------------------------------------------------------------- calculator
+
+# Zelfde sleutels en labels als in js/calc.js. De berekening zelf staat alleen daar.
+ACTIVITEIT = [
+    ("zittend", "Weinig beweging, zittend werk"),
+    ("licht", "1 tot 2 keer per week sporten"),
+    ("matig", "3 tot 4 keer per week sporten"),
+    ("actief", "5 tot 6 keer per week sporten"),
+    ("zeer-actief", "Elke dag sporten of zwaar werk"),
+]
+DOELEN = [("afvallen", "Afvallen"), ("onderhouden", "Op gewicht blijven"), ("aankomen", "Aankomen")]
+
+
+def seg(name, items, checked, label):
+    opts = "".join(f'<label class="seg-i"><input type="radio" name="{name}" value="{v}"'
+                   f'{" checked" if v == checked else ""}><span>{t}</span></label>' for v, t in items)
+    return (f'<fieldset class="cf"><legend class="cf-l">{label}</legend>'
+            f'<div class="seg">{opts}</div></fieldset>')
+
+
+def num_field(name, label, value, lo, hi, unit):
+    return (f'<label class="cf"><span class="cf-l">{label}</span>'
+            f'<span class="cf-in"><input type="number" id="cf-{name}" name="{name}" value="{value}" min="{lo}" '
+            f'max="{hi}" step="1" inputmode="numeric" required><em>{unit}</em></span></label>')
+
+
+def calculator_page():
+    acts = "".join(f'<option value="{v}"{" selected" if v == "matig" else ""}>{t}</option>' for v, t in ACTIVITEIT)
+    form = f"""<form class="calc" id="calc-form" novalidate>
+<div class="calc-fields" data-rv>
+{seg("geslacht", [("man", "Man"), ("vrouw", "Vrouw")], "man", "Geslacht")}
+<div class="cf-row">{num_field("leeftijd", "Leeftijd", 30, 14, 90, "jaar")}
+{num_field("lengte", "Lengte", 180, 120, 230, "cm")}
+{num_field("gewicht", "Gewicht", 80, 35, 250, "kg")}</div>
+<label class="cf"><span class="cf-l">Hoe actief ben je?</span>
+<span class="cf-in cf-sel"><select id="cf-activiteit" name="activiteit">{acts}</select>{icon("arrow-down")}</span></label>
+{seg("doel", DOELEN, "afvallen", "Wat is je doel?")}
+<p class="cf-note">{icon("check")} Je gegevens blijven in je eigen browser. Er wordt niets verstuurd of opgeslagen.</p>
+</div>
+<div class="calc-out" data-rv><div class="res" data-dark>
+<p class="eyebrow">Jouw richtlijn</p>
+<div class="res-n"><b data-out="kcal">...</b><span>kcal per dag</span></div>
+<div class="res-n res-n2"><b data-out="eiwit">...</b><span>gram eiwit per dag</span></div>
+<ul class="res-rows">
+<li><span>Ruststofwisseling</span><b data-out="bmr">...</b></li>
+<li><span>Onderhoudsniveau</span><b data-out="onderhoud">...</b></li>
+<li><span>Jouw doel</span><b data-out="doel">...</b></li>
+</ul>
+<p class="res-note" data-out="melding">Richtlijn, geen medisch advies.</p>
+{btn("Bespreek dit in een kennismaking", "kennismaken.html", "btn-gold", "arrow-up-right")}
+</div></div></form>
+<script src="js/calc.js" defer></script>"""
+    uitleg = [
+        ("Ruststofwisseling", "Wat je lichaam in rust verbruikt. Berekend met de formule van Mifflin-St Jeor, op "
+                              "basis van je geslacht, leeftijd, lengte en gewicht."),
+        ("Activiteit", "Je ruststofwisseling maal een factor die bij je week past, van weinig beweging (1,2) tot "
+                       "elke dag sporten of zwaar werk (1,9)."),
+        ("Je doel", "Afvallen rekent met 20 procent eronder, aankomen met 10 procent erboven. Op gewicht blijven "
+                    "laat het onderhoudsniveau staan."),
+        ("Eiwit", "1,6 tot 2,2 gram per kilo lichaamsgewicht. Daarom zie je een bereik en geen vast getal."),
+    ]
+    rijen = "".join(f'<li class="get">{icon("check")}<span><b>{t}</b>{d}</span></li>' for t, d in uitleg)
+    return (phead("Gratis tool", "Calorie- en <em>eiwitcalculator.</em>",
+                  "Een richtlijn voor je calorieën en eiwit per dag, op basis van je gegevens en je doel.",
+                  "site-mitchell-zonsondergang", "Mitchell Mak bij zonsondergang",
+                  meta="Richtlijn, geen medisch advies")
+            + section(form)
+            + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Hoe het werkt</p>'
+                      f'<h2 class="h2">Waar deze getallen <em>vandaan komen.</em></h2></div>'
+                      f'<p class="sub">Een calculator kent jouw week niet. Zie de uitkomst als een startpunt dat we '
+                      f'samen bijstellen aan de hand van wat de weegschaal en je trainingen laten zien.</p></div>'
+                      f'<ul class="gets">{rijen}</ul>', "sec sec-sand")
+            + cta_band("Wat betekent dit <em>voor jou?</em>",
+                       "Een getal is een startpunt, geen plan. In de coaching bouwen we er een voedingsplan omheen "
+                       "dat past bij wat je graag eet en bij je drukke dagen.",
+                       btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)
+                       + btn("Bekijk de coaching", "coaching.html", "btn-line", "arrow-right"),
+                       eyebrow="Volgende stap"))
+
+
 # Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
 STUBS = {
     "blog": ("Blog | " + SITE, "Artikelen over afvallen, trainen en volhouden, in gewone taal.", BLOG_PAGE),
-    "calculator": ("Calorie- en eiwitcalculator | " + SITE, "Bereken een richtlijn voor je calorieën en eiwit per dag.",
-                   phead("Gratis tool", "Calorie- en <em>eiwitcalculator.</em>",
-                         "Een richtlijn voor je calorieën en eiwit per dag, op basis van je gegevens en je doel.",
-                         "site-mitchell-zonsondergang", "Mitchell Mak bij zonsondergang")),
     "kennismaken": ("Kennismaken | " + SITE, "Stuur een bericht via WhatsApp. We bespreken je doel en kijken of coaching past.",
                     phead("Kennismaken", "Begin bij <em>een gesprek.</em>",
                           "Je stuurt me een bericht, we bespreken je doel en kijken of coaching bij je past. Daarna bepaal je zelf of je start.",
@@ -1024,6 +1100,9 @@ def pages(vids=(), igs=()):
         "videos": ("Video's | " + SITE,
                    "Alle video's van het YouTube-kanaal van Mitchell Mak en zijn Instagram-posts.",
                    videos_page(vids, igs)),
+        "calculator": ("Calorie- en eiwitcalculator | " + SITE,
+                       "Bereken een richtlijn voor je calorieën en eiwit per dag.",
+                       calculator_page()),
         **STUBS,
         **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }

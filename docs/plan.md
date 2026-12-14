@@ -79,7 +79,7 @@ Nav: Home · Mijn verhaal · Coaching · Resultaten · Video's · Blog — CTA "
 
 ## Tests / verify gate
 - `python build.py` must exit 0: asserts no `—`/`–` in output HTML text, every internal href/src resolves to a file, every page has exactly one h1, no heading level jumps on a page.
-- `node --test js/` for calc.js.
+- `node --test "js/*.test.js"` for calc.js (Node 24 op Windows pakt een maparg niet op, een glob wel).
 - `python -m unittest` in `tests/` for: YouTube feed parser on `docs/brief/yt-sample.xml` (≥ 10 items, shorts detected), CAL-empty renders WhatsApp card / CAL-set renders calendly, review texts present verbatim.
 - Screenshots (`scripts/shots.mjs` using puppeteer-core via `createRequire('C:/Claude Code/snoo-instant/package.json')`, Chrome `C:/Program Files/Google/Chrome/Application/chrome.exe`, serve with `python -m http.server`): each page at 1440x900 and 390x844 fullPage into `.shots/` (gitignored). Wait ≥ 2 s after load. Read the screenshots and fix layout issues (overflow, overlaps, squeezed headings, horizontal scroll on mobile: assert `document.documentElement.scrollWidth <= innerWidth`).
 

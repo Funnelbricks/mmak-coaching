@@ -100,6 +100,38 @@
     });
   });
 
+  /* ---------- calculator: rekent live mee, formule staat in js/calc.js ---------- */
+  var calc = document.getElementById('calc-form');
+  if (calc && window.MMAKcalc) {
+    var uit = {};
+    calc.querySelectorAll('[data-out]').forEach(function (el) { uit[el.getAttribute('data-out')] = el; });
+    var nl = function (n) { return n.toLocaleString('nl-NL'); };
+    var toon = function () {
+      var d = new FormData(calc);
+      var r = window.MMAKcalc.bereken({
+        geslacht: d.get('geslacht'), leeftijd: d.get('leeftijd'), lengte: d.get('lengte'),
+        gewicht: d.get('gewicht'), activiteit: d.get('activiteit'), doel: d.get('doel')
+      });
+      if (!r) {
+        ['kcal', 'eiwit', 'bmr', 'onderhoud', 'doel'].forEach(function (k) {
+          if (uit[k]) uit[k].textContent = '...';
+        });
+        if (uit.melding) uit.melding.textContent = 'Vul je leeftijd, lengte en gewicht in.';
+        return;
+      }
+      uit.kcal.textContent = nl(r.kcal);
+      uit.eiwit.textContent = nl(r.eiwitMin) + ' tot ' + nl(r.eiwitMax);
+      uit.bmr.textContent = nl(r.bmr) + ' kcal';
+      uit.onderhoud.textContent = nl(r.onderhoud) + ' kcal';
+      uit.doel.textContent = r.doelLabel;
+      if (uit.melding) uit.melding.textContent = 'Richtlijn, geen medisch advies.';
+    };
+    calc.addEventListener('input', toon);
+    calc.addEventListener('change', toon);
+    calc.addEventListener('submit', function (e) { e.preventDefault(); toon(); });
+    toon();
+  }
+
   /* ---------- horizontal scroll rows ---------- */
   document.querySelectorAll('[data-row]').forEach(function (wrapEl) {
     var row = wrapEl.querySelector('.row');
