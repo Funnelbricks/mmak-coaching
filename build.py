@@ -1,7 +1,12 @@
 """MMAK Coaching site generator. Edit the content here, run `python build.py`, commit the HTML."""
+import json
 import os
 import pathlib
 import re
+import struct
+import urllib.request
+import xml.etree.ElementTree as ET
+from html import escape as esc
 
 ROOT = pathlib.Path(__file__).parent
 
@@ -31,6 +36,81 @@ NAV = [
 
 LOGO = '<strong>MMAK</strong> Coaching'
 
+# ---------------------------------------------------------------- youtube feed
+
+YT_CHANNEL = "UCG3KGDjSgFcJE02S2-rLQOg"
+YT_FEED = f"https://www.youtube.com/feeds/videos.xml?channel_id={YT_CHANNEL}"
+YT_CACHE = ROOT / "data" / "youtube.json"
+NS = {"a": "http://www.w3.org/2005/Atom",
+      "yt": "http://www.youtube.com/xml/schemas/2015",
+      "m": "http://search.yahoo.com/mrss/"}
+MONTHS = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"]
+
+
+def nl_date(iso):
+    """2026-12-13 -> 13 dec 2026."""
+    y, m, d = iso[:10].split("-")
+    return f"{int(d)} {MONTHS[int(m) - 1]} {y}"
+
+
+def parse_feed(xml):
+    """YouTube Atom feed -> [{id, title, link, date, short}], newest first."""
+    out = []
+    for e in ET.fromstring(xml).findall("a:entry", NS):
+        vid = (e.findtext("yt:videoId", "", NS) or "").strip()
+        link = (e.find("a:link", NS).get("href") if e.find("a:link", NS) is not None else "") or ""
+        # Titels komen van YouTube; een em/en-streepje erin zou de build-assert laten vallen.
+        title = " ".join((e.findtext("a:title", "", NS) or "").replace("—", "-").replace("–", "-").split())
+        pub = (e.findtext("a:published", "", NS) or "")[:10]
+        if not vid:
+            continue
+        short = "/shorts/" in link or title.startswith("#") or "#shorts" in title.lower()
+        out.append({"id": vid, "title": title, "link": link or f"https://www.youtube.com/watch?v={vid}",
+                    "published": pub, "date": nl_date(pub) if pub else "", "short": short})
+    out.sort(key=lambda v: v["published"], reverse=True)
+    return out
+
+
+def youtube_videos(offline=False):
+    """Live feed when it is reachable, otherwise the committed cache. Writes the cache on success."""
+    if not offline:
+        try:
+            with urllib.request.urlopen(YT_FEED, timeout=15) as r:
+                items = parse_feed(r.read())
+            if items:
+                YT_CACHE.parent.mkdir(parents=True, exist_ok=True)
+                YT_CACHE.write_text(json.dumps(items, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                return items
+        except Exception as e:  # geen net, rate limit, kapotte feed: val terug op de cache
+            print(f"youtube: feed niet opgehaald ({e.__class__.__name__}), cache gebruikt")
+    return json.loads(YT_CACHE.read_text(encoding="utf-8")) if YT_CACHE.exists() else []
+
+
+# ---------------------------------------------------------------- instagram
+
+IG_ALT = {
+    "ig-mijn-verhaal": "Mitchell aan zee bij de post over waarom hij coach is geworden",
+    "ig-podium": "Mitchell poseert op het podium van WNBF Nederland",
+    "ig-voor-na": "Twee spiegelselfies naast elkaar, voor en na",
+    "ig-check": "Mitchell staat voor een donkere achtergrond bij een check-in",
+    "ig-gym-portret": "Mitchell in een blauw shirt bij de kluisjes in de gym",
+    "ig-klant-joas": "Klantverhaal van Joas: zelfde gewicht, toch droger",
+    "ig-reel-training": "Mitchell traint op een machine in de gym",
+    "ig-reel-falen": "Mitchell op een machine bij de reel over trainen tot falen",
+}
+
+
+def instagram_posts():
+    """Handmatige selectie uit img/ig/posts.tsv (slug, url). Thumbnail: img/ig/ig-<slug>.webp."""
+    out = []
+    for line in (ROOT / "img" / "ig" / "posts.tsv").read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        slug, url = line.split("\t")[:2]
+        out.append({"slug": slug.strip(), "url": url.strip(),
+                    "img": f"img/ig/ig-{slug.strip()}.webp", "alt": IG_ALT[slug.strip()]})
+    return out
+
 
 def icon(name):
     """Phosphor icon, inlined from icons/<name>.svg at build time."""
@@ -46,11 +126,36 @@ def btn(label, href, cls="btn-gold", ic="arrow-right", ext=False):
     return f'<a class="btn {cls}" href="{href}"{tail}>{label}{icon(ic) if ic else ""}</a>'
 
 
-def img(slug, alt, cls="", w=1600, h=2000, lazy=True, sizes="100vw", pos=""):
+def webp_size(path):
+    """Width/height straight from the webp header, so every img gets correct dimensions."""
+    b = path.read_bytes()[:40]
+    tag = b[12:16]
+    if tag == b"VP8X":
+        return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+    if tag == b"VP8L":
+        n = int.from_bytes(b[21:25], "little")
+        return (n & 0x3FFF) + 1, ((n >> 14) & 0x3FFF) + 1
+    w, h = struct.unpack("<HH", b[26:30])
+    return w & 0x3FFF, h & 0x3FFF
+
+
+_DIM = {}
+
+
+def dim(rel):
+    if rel not in _DIM:
+        _DIM[rel] = webp_size(ROOT / rel)
+    return _DIM[rel]
+
+
+def img(slug, alt, cls="", lazy=True, sizes="100vw", pos="", src=None):
     """Picture with the -800 variant in srcset; width/height keep the layout stable."""
-    bits = [f'src="img/{slug}.webp"',
-            f'srcset="img/{slug}-800.webp 800w, img/{slug}.webp 1600w"',
-            f'sizes="{sizes}"', f'alt="{alt}"', f'width="{w}"', f'height="{h}"']
+    rel = src or f"img/{slug}.webp"
+    w, h = dim(rel)
+    bits = [f'src="{rel}"', f'alt="{alt}"', f'width="{w}"', f'height="{h}"']
+    if not src:
+        bits.insert(1, f'srcset="img/{slug}-800.webp 800w, img/{slug}.webp {w}w"')
+        bits.insert(2, f'sizes="{sizes}"')
     if cls:
         bits.append(f'class="{cls}"')
     bits.append('loading="lazy" decoding="async"' if lazy else 'fetchpriority="high"')
@@ -71,7 +176,7 @@ def section(inner, cls="sec", sid=""):
 
 def phead(eyebrow, h1, lead, photo, alt):
     """Dark page header for the inner pages."""
-    return f"""<section class="phead" data-dark><div class="phead-bg">{img(photo, alt, lazy=False, w=1600, h=1067)}</div>
+    return f"""<section class="phead" data-dark><div class="phead-bg">{img(photo, alt, lazy=False, sizes="100vw")}</div>
 <div class="wrap phead-in"><p class="eyebrow">{eyebrow}</p><h1>{h1}</h1><p class="lead">{lead}</p></div></section>"""
 
 
@@ -162,14 +267,116 @@ HERO = f"""<section class="hero" data-dark><div class="wrap hero-in">
 <p class="lead">{HERO_LEAD}</p>
 <div class="acts">{btn("Kennismaken", "kennismaken.html", "btn-gold", "arrow-up-right")}{btn("Mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</div></div>
 <div class="hero-art" data-rv>
-<figure class="hero-portrait">{img("zee-portret-1", "Mitchell Mak aan zee", lazy=False, w=1200, h=1500, sizes="(max-width:1020px) 86vw, 44vw", pos="50% 24%")}</figure>
+<figure class="hero-portrait">{img("zee-portret-1", "Mitchell Mak aan zee", lazy=False, sizes="(max-width:1020px) 86vw, 44vw", pos="50% 24%")}</figure>
 <p class="hero-tag">{icon('medal')} WNBF 2026</p>
 <div class="hero-vid"><video data-loop src="video/hoodie-loop.mp4" poster="video/hoodie-loop.webp" muted loop playsinline preload="none" width="270" height="480" aria-label="Mitchell in de gym"></video></div>
 </div></div>
 <div class="wrap stats">{"".join(f'<div data-rv style="--d:{i * .06}s"><span class="stat-n">{n}{icon(ic) if ic else ""}</span><p>{t}</p></div>' for i, (n, ic, t) in enumerate(STATS))}</div>
 </section>"""
 
-HOME = HERO
+REVIEWS = [  # letterlijk zoals ze op Google staan, nooit aanpassen of aanvullen
+    ("Joas", 5,
+     "Ik heb ongeveer 3 maanden coaching gevolgd bij Mitchell. In deze 3 maanden ben ik mega vooruit gegaan en "
+     "serieuze progressie geboekt. Mitchell is een superfijne gozer, geeft goede coaching en heeft kennis van wat hij "
+     "doet. Hij pusht je verder, checkt in en zit er bovenop. Hij is altijd bereikbaar, en staat altijd voor je klaar. "
+     "Ik begon met als doel om droger te worden, vet eraf en spier erbij. Mitchell heeft hierbij ontzettend goed "
+     "geholpen en het resultaat mag er zijn. Hij heeft me bewuster gemaakt qua voeding en waar je allemaal op moet "
+     "letten. Samengevat een betrouwbare en fijne coach die je zeker verder helpt! Mitch, bedankt maatje!"),
+    ("Sylvia Weyling", 4,
+     "Ik heb een begeleidingstraject bij Mitchel gevolgd, waarbij ik inzicht heb gekregen in voeding en de combinatie "
+     "met sporten. Ik ben bewuster gaan eten en heb geleerd hoe voeding mijn trainingen kan ondersteunen. Dankzij zijn "
+     "persoonlijke begeleiding en praktische tips kan ik nu betere keuzes maken en meer uit mijn trainingen halen. "
+     "Zeker een aanrader!"),
+    ("Beppie Jansen", 5,
+     "Mitchell heb mijn weer laten zien dat ik ondanks mijn medicijnen toch kan afvallen. Hij geeft een goede begeleiding"),
+]
+
+FAQ = [
+    ("Kan ik starten als beginner?",
+     "Ja, beginners zijn welkom. We beginnen bij wie je nu bent. Je schema past bij je ervaring en bij de dagen die je "
+     "hebt, en in de app zie je per oefening wat je doet."),
+    ("Hoe werkt de begeleiding online?",
+     "Alles loopt via de Everfit app. Daar staat je trainingsschema met sets, herhalingen en gewichten, staan je "
+     "voedingsafspraken en zie je je voortgang. In de check-ins bespreken we wat goed gaat, waar je vastloopt en waar "
+     "je je de komende week op richt."),
+    ("Wat gebeurt er als ik je een bericht stuur?",
+     "Dan bespreken we je doel en kijken we samen of coaching bij je past. Daarna bepaal je zelf of je start."),
+    ("Kan ik ook personal training boeken?",
+     "Personal training in Den Haag kan op aanvraag. Stuur me een bericht via WhatsApp, dan kijken we wat er mogelijk is."),
+]
+
+
+# ---------------------------------------------------------------- components
+
+def review_card(name, score, text):
+    return (f'<article class="rev" data-rv>{stars(score)}<p class="rev-txt">{text}</p>'
+            f'<div class="rev-who"><span class="rev-ini" aria-hidden="true">{name[0]}</span>'
+            f'<span class="rev-name"><b>{name}</b><span>Google-review</span></span></div></article>')
+
+
+def google_badge():
+    half = icon("star-fill") * 4 + icon("star-half-fill")
+    return (f'<div class="gbadge" data-rv>{icon("google-logo-fill")}<div>'
+            f'<span class="gbadge-top"><span class="gbadge-n">4,7</span>'
+            f'<span class="stars" role="img" aria-label="4,7 van de 5 sterren">{half}</span></span>'
+            f'<p>Gemiddeld op Google, uit 3 reviews</p></div></div>')
+
+
+def video_card(v):
+    t = esc(v["title"])
+    badge = '<span class="yt-badge">Short</span>' if v["short"] else ""
+    return (f'<button class="yt" type="button" data-yt="{v["id"]}" data-title="{t}" aria-label="Video afspelen: {t}">'
+            f'<span class="yt-th"><img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'
+            f'{badge}<span class="yt-play">{icon("play-fill")}</span></span>'
+            f'<span class="yt-meta"><b>{t}</b><span>{v["date"]}</span></span></button>')
+
+
+def ig_tile(p):
+    return (f'<a class="ig" href="{p["url"]}" target="_blank" rel="noopener" data-rv>'
+            f'{img("", p["alt"], src=p["img"])}{icon("instagram-logo")}</a>')
+
+
+def row(items, label, head):
+    """Horizontally scrolling track with arrow buttons."""
+    return (f'<div class="row-wrap" data-row>{head}'
+            f'<div class="row" role="list" aria-label="{label}">'
+            + "".join(f'<div role="listitem">{i}</div>' for i in items) + "</div></div>")
+
+
+def row_head(eyebrow, title, link=None, nav=True):
+    right = ""
+    if nav:
+        right = (f'<div class="row-nav"><button class="rbtn" type="button" data-prev aria-label="Vorige">{icon("caret-left")}</button>'
+                 f'<button class="rbtn" type="button" data-next aria-label="Volgende">{icon("caret-right")}</button></div>')
+    more = f'<p class="row-more">{link}</p>' if link else ""
+    return (f'<div class="row-head" data-rv><div><p class="eyebrow">{eyebrow}</p><h2 class="h2">{title}</h2>{more}</div>{right}</div>')
+
+
+def booking_box():
+    """Rule 1: no Calendly link yet -> a clean WhatsApp card, never a broken iframe."""
+    head = ('<div class="book-h"><span><b>Plan je kennismaking</b>'
+            '<small>Je doel bespreken en kijken of coaching past</small></span></div>')
+    if not CAL:
+        return (f'<div class="book" id="plannen">{head}'
+                f'<div class="book-body"><p class="book-lead">Plan je kennismaking via WhatsApp. Stuur me een bericht, '
+                f'dan bespreken we je doel en kijken we samen of coaching bij je past.</p>'
+                f'{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}'
+                f'<p class="book-note">Liever bellen? {TEL_TXT}</p></div></div>')
+    return (f'<div class="book" id="plannen">{head}'
+            f'<div class="calendly-inline-widget" data-url="{CAL}?hide_gdpr_banner=1" style="min-width:280px;height:680px"></div>'
+            f'<script src="https://assets.calendly.com/assets/external/widget.js" async></script></div>')
+
+
+def faq_block(items, eyebrow="Vragen", title="Goed om te <em>weten.</em>", photo=None, alt=""):
+    pic = f'<figure class="faq-pic" data-rv>{img(photo, alt, sizes="(max-width:1020px) 100vw, 38vw")}</figure>' if photo else ""
+    lst = "".join(f'<details class="faq-i"><summary>{q}{icon("plus")}</summary><p>{a}</p></details>' for q, a in items)
+    return (f'<div class="faq"><div data-rv><p class="eyebrow">{eyebrow}</p><h2 class="h2">{title}</h2>{pic}</div>'
+            f'<div class="faq-list" data-rv>{lst}</div></div>')
+
+
+def home(vids=(), igs=()):
+    return HERO
+
 
 # Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
 STUBS = {
@@ -206,17 +413,39 @@ STUBS = {
                       "site-mitchell-portret", "Portret van Mitchell Mak")),
 }
 
-PAGES = {
-    "index": (f"{SITE} | Online coaching met Mitchell Mak",
-              "Persoonlijke online coaching: trainingsschema, voedingsplan en check-ins in de Everfit app. We beginnen bij wie je nu bent.",
-              HOME),
-    **STUBS,
-}
+def pages(vids=(), igs=()):
+    """slug -> (title, description, body). Built on demand so the feed is only fetched once."""
+    P = {
+        "index": (f"{SITE} | Online coaching met Mitchell Mak",
+                  "Persoonlijke online coaching: trainingsschema, voedingsplan en check-ins in de Everfit app. We beginnen bij wie je nu bent.",
+                  home(vids, igs)),
+        **STUBS,
+    }
+    t, d, b = P["kennismaken"]
+    P["kennismaken"] = (t, d, b + section(booking_box(), "sec"))
+    return P
 
 
 # ---------------------------------------------------------------- build
 
-def check(slug, html, outdir):
+def prepare():
+    """Fill the globals the page shell needs: inlined CSS, inlined icons, version hash."""
+    import hashlib
+    global CSS, ICONS, VER
+    CSS_SRC = (ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")
+    CSS = " ".join(l.strip() for l in CSS_SRC.splitlines() if l.strip() and not l.strip().startswith("/*"))
+    VER = hashlib.md5((ROOT / "css/site.css").read_bytes() + (ROOT / "js/site.js").read_bytes()).hexdigest()[:8]
+    ICONS = {f.stem: f.read_text(encoding="utf-8").strip().replace("<svg ", '<svg aria-hidden="true" focusable="false" ')
+             for f in (ROOT / "icons").glob("*.svg")}
+
+
+def render(slug, title, desc, body, slugs):
+    html = page(slug, title, desc, body, prefix="../" * slug.count("/"))
+    return re.sub(r'<i class="ph ph-([a-z0-9-]+)"([^>]*)></i>',
+                  lambda m: f'<i class="ph ph-{m[1]}"{m[2]}>{ICONS[m[1]]}</i>', html)
+
+
+def check(slug, html, outdir, slugs):
     assert not re.search("[—–]", html), f"{slug}: em/en dash in output"
     heads = [int(m) for m in re.findall(r"<h([1-6])[ >]", html)]
     assert heads.count(1) == 1, f"{slug}: {heads.count(1)} h1 elements"
@@ -224,37 +453,28 @@ def check(slug, html, outdir):
         assert b <= a + 1, f"{slug}: heading jump h{a} to h{b}"
     for ref in re.findall(r'(?:href|src)="([^"#:?]+\.(?:html|webp|css|js|svg|mp4|xml|txt))"', html):
         target = pathlib.Path(os.path.normpath(outdir / ref))
-        assert target.exists() or (ref.endswith(".html") and ref[:-5].lstrip("./") in PAGES), f"{slug}: missing {ref}"
+        assert target.exists() or (ref.endswith(".html") and ref[:-5].lstrip("./") in slugs), f"{slug}: missing {ref}"
 
 
 def build():
-    out = []
-    for slug, (title, desc, body) in PAGES.items():
-        depth = slug.count("/")
-        html = page(slug, title, desc, body, prefix="../" * depth)
-        html = re.sub(r'<i class="ph ph-([a-z0-9-]+)"([^>]*)></i>',
-                      lambda m: f'<i class="ph ph-{m[1]}"{m[2]}>{ICONS[m[1]]}</i>', html)
+    prepare()
+    P = pages(youtube_videos(), instagram_posts())
+    for slug, (title, desc, body) in P.items():
+        html = render(slug, title, desc, body, P)
         dest = ROOT / f"{slug}.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
-        check(slug, html, dest.parent)
+        check(slug, html, dest.parent, P)
         dest.write_text(html, encoding="utf-8")
-        out.append(slug)
 
     today = __import__("datetime").date.today().isoformat()
     nl = chr(10)
-    urls = "".join(f"<url><loc>{BASE if s == 'index' else BASE + s + '.html'}</loc><lastmod>{today}</lastmod></url>{nl}" for s in PAGES)
+    urls = "".join(f"<url><loc>{BASE if s == 'index' else BASE + s + '.html'}</loc><lastmod>{today}</lastmod></url>{nl}" for s in P)
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>{nl}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{nl}{urls}</urlset>{nl}', encoding="utf-8")
     (ROOT / "robots.txt").write_text(nl.join(
         ["User-agent: *", "Allow: /" if LIVE else "Disallow: /", f"Sitemap: {BASE}sitemap.xml", ""]), encoding="utf-8")
-    print(f"built {len(out)} pages, v {VER}")
+    print(f"built {len(P)} pages, v {VER}")
 
 
 if __name__ == "__main__":
-    import hashlib
-    CSS_SRC = (ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")
-    CSS = " ".join(l.strip() for l in CSS_SRC.splitlines() if l.strip() and not l.strip().startswith("/*"))
-    VER = hashlib.md5((ROOT / "css/site.css").read_bytes() + (ROOT / "js/site.js").read_bytes()).hexdigest()[:8]
-    ICONS = {f.stem: f.read_text(encoding="utf-8").strip().replace("<svg ", '<svg aria-hidden="true" focusable="false" ')
-             for f in (ROOT / "icons").glob("*.svg")}
     build()
