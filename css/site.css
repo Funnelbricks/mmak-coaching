@@ -173,7 +173,9 @@ p:last-child{margin-bottom:0}
 .m-one .mf{margin-inline:auto;max-width:min(100%,560px)}
 
 .mason{columns:3;column-gap:clamp(10px,1.2vw,18px)}
-.mason .mf{break-inside:avoid;margin-bottom:clamp(10px,1.2vw,18px);display:block}
+.mason>*{break-inside:avoid;margin-bottom:clamp(10px,1.2vw,18px);display:block;width:100%}
+.mason-v{column-gap:clamp(12px,1.4vw,22px)}
+.mason-v>*{margin-bottom:clamp(12px,1.4vw,22px)}
 
 /* ---------- dark cta band ---------- */
 .band{position:relative;background:var(--dark);color:var(--on-dark);border-radius:var(--rad);overflow:hidden;display:grid;grid-template-columns:minmax(0,1.35fr) auto;gap:clamp(24px,3vw,56px);align-items:center;padding:clamp(30px,3.6vw,60px)}
@@ -288,6 +290,7 @@ p:last-child{margin-bottom:0}
 /* youtube facade */
 .yt{position:relative;display:flex;flex-direction:column;width:100%;padding:0;border:0;background:#15130f;border-radius:var(--rad);overflow:hidden;cursor:pointer;text-align:left}
 .yt-th{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#15130f}
+.yt-v .yt-th{aspect-ratio:9/16}
 .yt-th img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
 .yt:hover .yt-th img{transform:scale(1.045)}
 .yt-th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.04),rgba(20,17,13,.42));transition:opacity .3s}
@@ -304,6 +307,7 @@ p:last-child{margin-bottom:0}
 
 /* ---------- instagram ---------- */
 .ig-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.1vw,18px)}
+.ig-row-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ig-row+.calc-band{margin-top:clamp(44px,5.5vw,92px)}
 .ig{position:relative;display:block;border-radius:var(--rad);overflow:hidden;background:var(--sand)}
 .ig img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform .55s var(--ease)}
@@ -415,6 +419,7 @@ p:last-child{margin-bottom:0}
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
   .ig-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ig-row-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:1020px){
   .nav .bar{grid-template-columns:auto 1fr}

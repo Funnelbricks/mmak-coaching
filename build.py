@@ -323,10 +323,12 @@ def google_badge():
             f'<p>Gemiddeld op Google, uit 3 reviews</p></div></div>')
 
 
-def video_card(v):
+def video_card(v, vertical=False):
+    """Klik-om-te-laden facade. vertical=True geeft shorts een 9:16 tegel (alleen op de videopagina)."""
     t = esc(v["title"])
     badge = '<span class="yt-badge">Short</span>' if v["short"] else ""
-    return (f'<button class="yt" type="button" data-yt="{v["id"]}" data-title="{t}" aria-label="Video afspelen: {t}">'
+    cls = "yt yt-v" if vertical and v["short"] else "yt"
+    return (f'<button class="{cls}" type="button" data-yt="{v["id"]}" data-title="{t}" aria-label="Video afspelen: {t}">'
             f'<span class="yt-th"><img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'
             f'{badge}<span class="yt-play">{icon("play-fill")}</span></span>'
             f'<span class="yt-meta"><b>{t}</b><span>{v["date"]}</span></span></button>')
@@ -958,12 +960,37 @@ def resultaten_page(igs):
                        eyebrow="Volgende stap", cls="sec sec-sand"))
 
 
+# ---------------------------------------------------------------- video's
+
+def videos_page(vids, igs):
+    cards = "".join(video_card(v, vertical=True) for v in vids)
+    tiles = "".join(ig_tile(p) for p in igs)
+    shorts = sum(1 for v in vids if v["short"])
+    telling = f"{len(vids)} video's" + (f", waarvan {shorts} shorts" if shorts else "")
+    return (phead("Video's", "Meekijken <em>in de praktijk.</em>",
+                  "Trainingen, voeding en de weg naar mijn eerste wedstrijd. Nieuwe video's komen hier vanzelf bij.",
+                  "backstage-coach", "Mitchell Mak backstage met zijn coach", meta=telling)
+            + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">YouTube</p>'
+                      f'<h2 class="h2">Alles van <em>het kanaal.</em></h2></div>'
+                      f'<div class="sec-h-r"><p class="sub">Deze lijst komt rechtstreeks uit mijn YouTube-kanaal en '
+                      f'ververst zichzelf. Klik op een video om hem hier af te spelen.</p>'
+                      f'{btn("Abonneer op YouTube", YT_URL, "btn-line", "youtube-logo", ext=True)}</div></div>'
+                      f'<div class="mason mason-v">{cards}</div>')
+            + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Instagram</p>'
+                      f'<h2 class="h2">Kijk mee <em>in de week.</em></h2></div>'
+                      f'<div class="sec-h-r"><p class="sub">Een selectie van mijn posts. Elke tegel opent de post op '
+                      f'Instagram.</p>'
+                      f'{btn("Volg @mitchellmakk", IG_URL, "btn-line", "instagram-logo", ext=True)}</div></div>'
+                      f'<div class="ig-row ig-row-4">{tiles}</div>', "sec sec-sand")
+            + cta_band("Liever een plan <em>dan losse tips?</em>",
+                       "In de coaching maken we een trainingsschema en een voedingsplan die bij jouw week passen.",
+                       btn("Bekijk de coaching", "coaching.html", "btn-gold", "arrow-right")
+                       + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
+                       eyebrow="Volgende stap"))
+
+
 # Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
 STUBS = {
-    "videos": ("Video's | " + SITE, "Alle video's van het YouTube-kanaal van Mitchell Mak en zijn Instagram-posts.",
-               phead("Video's", "Meekijken <em>in de praktijk.</em>",
-                     "Trainingen, voeding en de weg naar mijn eerste wedstrijd. Nieuwe video's komen hier vanzelf bij.",
-                     "backstage-coach", "Mitchell Mak backstage met zijn coach")),
     "blog": ("Blog | " + SITE, "Artikelen over afvallen, trainen en volhouden, in gewone taal.", BLOG_PAGE),
     "calculator": ("Calorie- en eiwitcalculator | " + SITE, "Bereken een richtlijn voor je calorieën en eiwit per dag.",
                    phead("Gratis tool", "Calorie- en <em>eiwitcalculator.</em>",
@@ -993,6 +1020,9 @@ def pages(vids=(), igs=()):
         "resultaten": ("Resultaten | " + SITE,
                        "Google-reviews van mensen die ik begeleidde, en mijn eigen transformatie.",
                        resultaten_page(igs)),
+        "videos": ("Video's | " + SITE,
+                   "Alle video's van het YouTube-kanaal van Mitchell Mak en zijn Instagram-posts.",
+                   videos_page(vids, igs)),
         **STUBS,
         **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }
