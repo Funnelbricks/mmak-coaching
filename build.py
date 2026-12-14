@@ -340,6 +340,37 @@ def ig_tile(p):
             f'{img("", p["alt"], src=p["img"], pos=IG_POS.get(p["slug"], ""))}{icon("instagram-logo")}</a>')
 
 
+def figure(slug, alt, cls="mf", sizes="(max-width:1020px) 100vw, 46vw", cap="", pos=""):
+    """Foto in een afgeronde lijst, eventueel met bijschrift over de onderkant."""
+    c = f'<figcaption class="mf-cap">{cap}</figcaption>' if cap else ""
+    return f'<figure class="{cls}">{img(slug, alt, sizes=sizes, pos=pos)}{c}</figure>'
+
+
+def loop_video(slug, label, cls="mf mf-sq"):
+    """Stille loop met webp-poster; js/site.js speelt hem alleen af als hij in beeld staat."""
+    w, h = dim(f"video/{slug}.webp")
+    return (f'<figure class="{cls}"><video data-loop src="video/{slug}.mp4" poster="video/{slug}.webp" muted loop '
+            f'playsinline preload="none" width="{w}" height="{h}" aria-label="{label}"></video></figure>')
+
+
+def ba_block(cap="Mijn eigen voor en na. Sleep de knop om te vergelijken."):
+    """Voor/na-schuifbalk met zijn eigen twee foto's van de huidige site."""
+    return (f'<div class="ba" data-ba style="--p:50%">'
+            f'{img("site-transformatie-toen", "Mitchell voor zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}'
+            f'<div class="ba-after">{img("site-transformatie-later", "Mitchell na zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}</div>'
+            f'<input class="ba-range" type="range" min="0" max="100" value="50" step="1" aria-label="Vergelijk toen en later">'
+            f'<span class="ba-line"></span><span class="ba-knob">{icon("arrows-left-right")}</span>'
+            f'<span class="ba-tag l">Toen</span><span class="ba-tag r">Later</span></div>'
+            f'<p class="ba-cap">{cap}</p>')
+
+
+def cta_band(title, text, acts, eyebrow="Volgende stap", cls="sec"):
+    """Donkere afgeronde band met een kop en knoppen. Sluit de inhoudelijke pagina's af."""
+    return section(f'<div class="band" data-dark data-rv><div><p class="eyebrow">{eyebrow}</p>'
+                   f'<h2 class="h2">{title}</h2><p>{text}</p></div>'
+                   f'<div class="band-acts">{acts}</div></div>', cls)
+
+
 def row(items, label, head):
     """Horizontally scrolling track with arrow buttons."""
     return (f'<div class="row-wrap" data-row>{head}'
@@ -588,13 +619,7 @@ eerst op een bodybuildingpodium. Niet omdat ik altijd wist wat ik deed, maar omd
 meer vertrouwen de gym in. Dat zijn allemaal goede redenen. We beginnen bij wie je nu bent, niet bij wie je had
 moeten zijn.</p>
 <p class="acts">{btn("Lees mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</p></div>
-<div data-rv><div class="ba" data-ba style="--p:50%">
-{img("site-transformatie-toen", "Mitchell voor zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}
-<div class="ba-after">{img("site-transformatie-later", "Mitchell na zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}</div>
-<input class="ba-range" type="range" min="0" max="100" value="50" step="1" aria-label="Vergelijk toen en later">
-<span class="ba-line"></span><span class="ba-knob">{icon('arrows-left-right')}</span>
-<span class="ba-tag l">Toen</span><span class="ba-tag r">Later</span></div>
-<p class="ba-cap">Mijn eigen voor en na. Sleep de knop om te vergelijken.</p></div>
+<div data-rv>{ba_block()}</div>
 </div>""")
 
 AANPAK = [
@@ -693,12 +718,109 @@ def home(vids=(), igs=()):
             + blog_sec() + section(faq_block(FAQ)))
 
 
+# ---------------------------------------------------------------- mijn verhaal
+
+CHAPTERS = [
+    ("01", "Meer dan 100 kilo",
+     ["Ik woog ooit meer dan 100 kilo. Deze spiegelselfies komen uit die tijd.",
+      "Ik laat ze zien omdat ze erbij horen. Ik ben niet begonnen als iemand die wist wat hij deed. Ik begon als "
+      "iemand die zich niet prettig voelde in zijn eigen lijf en niet goed wist waar hij moest beginnen.",
+      "Sta jij nu op dat punt? Dan is dat geen slechte plek om te beginnen. Het is gewoon het begin."],
+     lambda: (figure("spiegel-voor-1", "Mitchell maakt een spiegelselfie toen hij meer dan 100 kilo woog",
+                     cls="mf mf-tall", sizes="(max-width:1020px) 50vw, 24vw")
+              + figure("spiegel-voor-2", "Spiegelselfie van Mitchell voor zijn transformatie",
+                       cls="mf mf-sq", sizes="(max-width:1020px) 50vw, 24vw")
+              + loop_video("spiegel-voor", "Mitchell voor de spiegel voor zijn transformatie"))),
+    ("02", "De eerste stap",
+     ["De eerste stap was kleiner dan je zou denken. Ik ging naar de gym, leerde de oefeningen en ging me verdiepen "
+      "in voeding.",
+      "In het begin deed ik vooral veel na. Daarna ging ik begrijpen waarom iets werkt: waarom eiwit je helpt, waarom "
+      "je je gewichten noteert, en waarom een schema dat bij je week past meer oplevert dan een schema dat alleen op "
+      "papier mooi is.",
+      "Dat is precies de kennis die ik nu gebruik als ik met jou een plan maak."],
+     lambda: figure("site-mitchell-portret", "Portret van Mitchell Mak in de gym", cls="mf mf-nat")),
+    ("03", "30 kilo verder",
+     ["Inmiddels ben ik zo'n 30 kilo afgevallen.",
+      "Het ging niet in een rechte lijn. Er waren weken waarin het liep en weken waarin het niet liep. Wat het "
+      "verschil maakte, is dat ik bleef beginnen. Niet de strengste week, maar de week die ik nog twintig keer kon "
+      "herhalen.",
+      "Daarom werk ik met jou ook niet toe naar een perfecte week. We zoeken naar een manier van trainen en eten die "
+      "je over een half jaar nog steeds volhoudt."],
+     lambda: figure("voor-na-collage", "Twee foto's van Mitchell naast elkaar, links later en rechts toen",
+                    cls="mf mf-nat", cap="Links later, rechts toen.")),
+    ("04", "Het podium",
+     ["In oktober 2026 stond ik voor het eerst op een bodybuildingpodium: de natural wedstrijd van WNBF Nederland. "
+      "Ik ging naar huis met een medaille.",
+      "Backstage stond mijn eigen coach naast me. Ik weet dus ook hoe het is om aan de andere kant te staan: om "
+      "iemand te hebben die meekijkt, bijstuurt en je eraan herinnert waar je mee bezig bent.",
+      "Een wedstrijd hoeft helemaal niet jouw doel te zijn. Voor mij was het een manier om te zien hoe ver ik kon "
+      "komen met een plan en een hoop geduld."],
+     lambda: (figure("podium-vuist", "Mitchell balt zijn vuist op het podium", cls="mf mf-tall",
+                     sizes="(max-width:1020px) 50vw, 24vw")
+              + figure("medaille-met-coach", "Mitchell met zijn medaille naast zijn coach", cls="mf mf-sq",
+                       sizes="(max-width:1020px) 50vw, 24vw")
+              + loop_video("medaille-close", "Close-up van de medaille"))),
+]
+
+MEENEEM = [
+    ("calendar-blank", "Rust",
+     "Vooraf weten wanneer je traint en wat je eet scheelt je een hoop beslissingen. En een hoop energie."),
+    ("handshake", "Acceptatie",
+     "We beginnen bij wie je nu bent, niet bij wie je had moeten zijn. Eerst lekker in je vel, dan resultaat."),
+    ("trend-up", "Consistentie",
+     "Mindset en consistentie doen meer dan een perfecte week. Een mindere dag is een dag, geen reden om te stoppen."),
+]
+
+GALERIJ = [
+    ("podium-pose", "Mitchell poseert op het podium"),
+    ("podium-kniel", "Mitchell poseert geknield op het podium"),
+    ("podium-vergelijking", "Mitchell vergelijkt zijn pose met een andere atleet"),
+    ("backstage-coach", "Mitchell wordt backstage klaargemaakt door zijn coach"),
+    ("podium-dubbele-biceps", "Mitchell doet een dubbele biceps pose"),
+    ("podium-publiek", "Mitchell op het podium met publiek op de achtergrond"),
+    ("podium-zij", "Mitchell poseert van opzij"),
+    ("podium-lineup", "De line-up van de wedstrijd op het podium"),
+]
+
+
+def chapter(num, title, paras, media):
+    body = "".join(f"<p>{t}</p>" for t in paras)
+    kind = "m-one" if "mf-nat" in media else "m-trio"
+    return (f'<li class="chap" data-rv><div class="chap-txt"><span class="chap-n">{num}</span>'
+            f'<h2 class="h2">{title}</h2>{body}</div>'
+            f'<div class="chap-media {kind}">{media}</div></li>')
+
+
+def verhaal_page():
+    chaps = "".join(chapter(n, t, p, m()) for n, t, p, m in CHAPTERS)
+    cards = "".join(f'<article class="card" data-rv style="--d:{i * .08}s"><span class="ic">{icon(ic)}</span>'
+                    f'<h3>{t}</h3><p>{d}</p></article>' for i, (ic, t, d) in enumerate(MEENEEM))
+    gal = "".join(figure(s, a, cls="mf mf-nat", sizes="(max-width:860px) 50vw, 30vw") for s, a in GALERIJ)
+    return (phead("Mijn verhaal", "Ik weet hoe het is <em>om te beginnen.</em>",
+                  "Ik woog ooit meer dan 100 kilo. Inmiddels ben ik zo'n 30 kilo afgevallen en stond ik in oktober "
+                  "2026 op mijn eerste natural bodybuildingwedstrijd.",
+                  "podium-front", "Mitchell Mak op het podium van WNBF Nederland",
+                  meta="Van spiegelselfie naar podium")
+            + section(f'<ol class="chaps">{chaps}</ol>')
+            + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Wat ik meeneem</p>'
+                      f'<h2 class="h2">Wat ik daarvan meeneem <em>in jouw coaching.</em></h2></div>'
+                      f'<p class="sub">Ik heb niet de makkelijkste route gelopen. Juist daardoor weet ik welke '
+                      f'dingen het verschil maken als je begint.</p></div>'
+                      f'<div class="cards3">{cards}</div>', "sec sec-sand")
+            + section(f'<div class="sec-h" data-rv><p class="eyebrow">In beeld</p>'
+                      f'<h2 class="h2">WNBF Nederland, <em>oktober 2026.</em></h2>'
+                      f'<p class="sub">De dag zelf, backstage en op het podium.</p></div>'
+                      f'<div class="mason">{gal}</div>')
+            + cta_band("Zo ziet de <em>coaching eruit.</em>",
+                       "Een trainingsschema dat bij je dagen past, een voedingsplan rond wat je graag eet en "
+                       "check-ins waarin we samen bijsturen.",
+                       btn("Bekijk de coaching", "coaching.html", "btn-gold", "arrow-right")
+                       + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
+                       eyebrow="Volgende stap", cls="sec sec-sand"))
+
+
 # Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
 STUBS = {
-    "mijn-verhaal": ("Mijn verhaal | " + SITE, "Van meer dan 100 kilo naar het podium van WNBF Nederland. Het verhaal achter MMAK Coaching.",
-                     phead("Mijn verhaal", "Ik weet hoe het is <em>om te beginnen.</em>",
-                           "Ik woog ooit meer dan 100 kilo. Inmiddels ben ik zo'n 30 kilo afgevallen en stond ik in oktober 2026 op mijn eerste natural bodybuildingwedstrijd.",
-                           "podium-front", "Mitchell Mak op het podium van WNBF Nederland")),
     "coaching": ("Coaching | " + SITE, "Persoonlijk trainingsschema, voedingsplan en check-ins in de Everfit app. Beginners welkom.",
                  phead("Online coaching", "Weet waar je <em>aan werkt.</em>",
                        "Een trainingsschema dat past bij je doel en je dagen, een voedingsplan rond wat je graag eet, en check-ins waarin we samen bijsturen.",
@@ -731,6 +853,9 @@ def pages(vids=(), igs=()):
         "index": (f"{SITE} | Online coaching met Mitchell Mak",
                   "Persoonlijke online coaching: trainingsschema, voedingsplan en check-ins in de Everfit app. We beginnen bij wie je nu bent.",
                   home(vids, igs)),
+        "mijn-verhaal": ("Mijn verhaal | " + SITE,
+                         "Van meer dan 100 kilo naar het podium van WNBF Nederland. Het verhaal achter MMAK Coaching.",
+                         verhaal_page()),
         **STUBS,
         **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }
