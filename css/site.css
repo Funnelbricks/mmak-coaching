@@ -392,6 +392,22 @@ p:last-child{margin-bottom:0}
 .book-note{margin:1.1em 0 0;font-size:.9rem;color:var(--muted)}
 .book .calendly-inline-widget{min-height:680px}
 
+/* ---------- kennismaken ---------- */
+.meet{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(30px,4.5vw,80px);align-items:center}
+.proofs{list-style:none;margin:clamp(24px,2.6vw,36px) 0 0;padding:0}
+.proofs li{display:flex;align-items:baseline;gap:clamp(12px,1.6vw,24px);padding:.9em 0;border-top:1px solid var(--line);color:var(--muted);font-size:.98rem}
+.proofs li:last-child{border-bottom:1px solid var(--line)}
+.proof-n{display:flex;align-items:center;gap:.25em;flex:none;min-width:clamp(96px,10vw,130px);font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(1.5rem,2.2vw,2rem);line-height:1;color:var(--gold-ink)}
+.proof-n svg{width:.78em;height:.78em}
+
+.chans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.8vw,26px)}
+.chan{display:flex;flex-direction:column;align-items:flex-start;gap:.5em;background:var(--paper);border:1px solid var(--line);border-radius:var(--rad);padding:clamp(24px,2.4vw,34px)}
+.sec-sand .chan{background:var(--paper)}
+.chan .ic{width:50px;height:50px;border-radius:var(--r);display:grid;place-items:center;background:var(--sand);color:var(--gold-ink);margin-bottom:.4em}
+.chan .ic svg{width:25px;height:25px}
+.chan p{margin:0 0 .6em;color:var(--muted)}
+.chan .arrow{margin-top:auto}
+
 /* ---------- article ---------- */
 .phead-meta{display:flex;align-items:center;gap:.6em;margin:1.4em 0 0;font-family:var(--cond);font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:.84rem;color:var(--gold)}
 .art-back{margin:0 0 clamp(26px,3vw,44px)}
@@ -478,7 +494,7 @@ p:last-child{margin-bottom:0}
   .story{gap:clamp(28px,5vw,44px)}
   .ba{max-width:min(520px,100%)}
   .calc-band,.rev-top,.foot-cta,.band{grid-template-columns:minmax(0,1fr)}
-  .split-img,.calc{grid-template-columns:minmax(0,1fr)}
+  .split-img,.calc,.meet{grid-template-columns:minmax(0,1fr)}
   .res{position:static}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gets{grid-template-columns:minmax(0,1fr)}
@@ -495,7 +511,7 @@ p:last-child{margin-bottom:0}
 @media (max-width:860px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(16px,3vw,28px)}
   .stats>div:nth-child(3){border-left:0;padding-left:0}
-  .cards3,.revs,.posts{grid-template-columns:minmax(0,1fr)}
+  .cards3,.revs,.posts,.chans{grid-template-columns:minmax(0,1fr)}
   .phones{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .phone:nth-child(2){transform:none}
   .phone{padding:6px;border-radius:16px}

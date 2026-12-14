@@ -1070,13 +1070,64 @@ def calculator_page():
                        eyebrow="Volgende stap"))
 
 
+# ---------------------------------------------------------------- kennismaken
+
+PROOF = [
+    ("4,7", "star-fill", "Gemiddeld op Google, uit 3 reviews"),
+    ("~30 kg", "", "Afgevallen sinds ik meer dan 100 kilo woog"),
+    ("Podium", "medal", "WNBF Nederland, oktober 2026"),
+    ("Everfit", "device-mobile", "Training, voeding en check-ins in een app"),
+]
+
+VERWACHTEN = [
+    ("whatsapp-logo", "Je stuurt een bericht",
+     "Via WhatsApp, in je eigen woorden. Je hoeft niets voorbereid te hebben."),
+    ("chat-circle-dots", "We bespreken je doel",
+     "Wat wil je bereiken en hoe ziet je week eruit? Daarna kijken we samen of coaching bij je past."),
+    ("seal-check", "Jij bepaalt",
+     "Past het, dan maken we een plan. Past het niet, dan zeg ik dat ook. Je bepaalt zelf of je start."),
+]
+
+KANALEN = [
+    ("whatsapp-logo", "WhatsApp", TEL_TXT, "Stuur een bericht", WA, True),
+    ("phone", "Bellen", TEL_TXT, "Bel me", f"tel:{TEL}", False),
+    ("instagram-logo", "Instagram", "@mitchellmakk", "Bekijk mijn profiel", IG_URL, True),
+]
+
+
+def kennismaken_page():
+    proofs = "".join(f'<li><span class="proof-n">{n}{icon(ic) if ic else ""}</span><span>{t}</span></li>'
+                     for n, ic, t in PROOF)
+    cards = "".join(f'<article class="card" data-rv style="--d:{i * .08}s"><span class="ic">{icon(ic)}</span>'
+                    f'<h3>{t}</h3><p>{d}</p></article>' for i, (ic, t, d) in enumerate(VERWACHTEN))
+    kanalen = "".join(f'<article class="chan" data-rv><span class="ic">{icon(ic)}</span><h3>{t}</h3>'
+                      f'<p>{v}</p><a class="arrow" href="{href}"'
+                      f'{" target=_blank rel=noopener" if ext else ""}>{lab} {icon("arrow-up-right")}</a></article>'
+                      for ic, t, v, lab, href, ext in KANALEN)
+    return (phead("Kennismaken", "Begin bij <em>een gesprek.</em>",
+                  "Je stuurt me een bericht, we bespreken je doel en kijken of coaching bij je past. Daarna bepaal "
+                  "je zelf of je start.",
+                  "zee-portret-2", "Mitchell Mak aan zee", meta="Beginners zijn welkom")
+            + section(f'<div class="meet"><div data-rv>{booking_box()}</div>'
+                      f'<div data-rv><p class="eyebrow">Goed om te weten</p>'
+                      f'<h2 class="h2">Met wie je <em>aan tafel zit.</em></h2>'
+                      f'<p class="sub">Ik ben Mitchell Mak, online coach. Ik woog ooit meer dan 100 kilo en weet hoe '
+                      f'het is om te beginnen zonder dat je al weet wat je doet.</p>'
+                      f'<ul class="proofs">{proofs}</ul></div></div>')
+            + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Wat kun je verwachten</p>'
+                      f'<h2 class="h2">Een gesprek, <em>geen verkooppraatje.</em></h2></div>'
+                      f'<p class="sub">We kijken of ik je verder kan helpen. Zo niet, dan hoor je dat gewoon.</p>'
+                      f'</div><div class="cards3">{cards}</div>', "sec sec-sand")
+            + section(f'<div class="sec-h" data-rv><p class="eyebrow">Contact</p>'
+                      f'<h2 class="h2">Waar je me <em>bereikt.</em></h2>'
+                      f'<p class="sub">Personal training in Den Haag kan op aanvraag. Stel die vraag gerust via '
+                      f'hetzelfde kanaal.</p></div><div class="chans">{kanalen}</div>')
+            + section(faq_block(FAQ, title="Nog even <em>dit.</em>", aside=False), "sec sec-sand"))
+
+
 # Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
 STUBS = {
     "blog": ("Blog | " + SITE, "Artikelen over afvallen, trainen en volhouden, in gewone taal.", BLOG_PAGE),
-    "kennismaken": ("Kennismaken | " + SITE, "Stuur een bericht via WhatsApp. We bespreken je doel en kijken of coaching past.",
-                    phead("Kennismaken", "Begin bij <em>een gesprek.</em>",
-                          "Je stuurt me een bericht, we bespreken je doel en kijken of coaching bij je past. Daarna bepaal je zelf of je start.",
-                          "zee-portret-2", "Mitchell Mak aan zee")),
     "privacy": ("Privacyverklaring | " + SITE, "Hoe MMAK Coaching omgaat met je gegevens.",
                 phead("Privacy", "Privacy<em>verklaring.</em>", "Hoe ik omga met je gegevens.",
                       "site-mitchell-portret", "Portret van Mitchell Mak")),
@@ -1103,11 +1154,12 @@ def pages(vids=(), igs=()):
         "calculator": ("Calorie- en eiwitcalculator | " + SITE,
                        "Bereken een richtlijn voor je calorieën en eiwit per dag.",
                        calculator_page()),
+        "kennismaken": ("Kennismaken | " + SITE,
+                        "Stuur een bericht via WhatsApp. We bespreken je doel en kijken of coaching past.",
+                        kennismaken_page()),
         **STUBS,
         **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }
-    t, d, b = P["kennismaken"]
-    P["kennismaken"] = (t, d, b + section(booking_box(), "sec"))
     return P
 
 
