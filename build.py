@@ -16,6 +16,9 @@ LIVE = False  # True at go-live: canonical to the own domain, robots open, noind
 BASE = "https://mmakcoaching.nl/" if LIVE else "https://funnelbricks.github.io/mmak-coaching/"
 TEL, TEL_TXT = "+31649043895", "06 49 04 38 95"
 WA = "https://wa.me/31649043895?text=Hey%20Mitchell%2C%20ik%20heb%20interesse%20in%20online%20coaching%20en%20wil%20graag%20kennismaken%21"
+MAIL = "mitchellmakzakelijk@gmail.com"  # van de huidige site; ontvangt de aanmeldingen
+FORM = f"https://formsubmit.co/ajax/{MAIL}"  # keyless AJAX, geen account nodig
+FORM_SUBJECT = "Nieuwe aanmelding via mmakcoaching.nl"
 IG_URL = "https://www.instagram.com/mitchellmakk/"
 YT_URL = "https://www.youtube.com/@mitchellmakk"
 REVIEW_URL = "https://g.page/r/CRpD6N0h1syeEBM/review"
@@ -291,9 +294,14 @@ def ld_script(slug, title, desc):
             + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>")
 
 
+GEEN_POPUP = {"kennismaken", "privacy", "cookies", "algemene-voorwaarden", "disclaimer"}
+
+
 def page(slug, title, desc, body, prefix=""):
     url = BASE if slug == "index" else f"{BASE}{slug}.html"
     robots = "" if LIVE else '<meta name="robots" content="noindex">'
+    pop = "" if slug in GEEN_POPUP else popup_html()
+    pop_js = f'<script src="js/popup.js?v={VER}" defer></script>' if pop else ""
     html = f"""<!doctype html><html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
@@ -311,7 +319,8 @@ def page(slug, title, desc, body, prefix=""):
 <main>{body}</main>
 {foot_html()}
 {consent_html()}
-<script src="js/site.js?v={VER}" defer></script></body></html>"""
+{pop}
+{pop_js}<script src="js/site.js?v={VER}" defer></script></body></html>"""
     if prefix:
         html = re.sub(r'\b(href|src)="(?!https?:|mailto:|tel:|data:|#|/)', rf'\1="{prefix}', html)
         html = re.sub(r'srcset="([^"]+)"', lambda m: 'srcset="' + re.sub(r'(^|,\s*)(?!https?:)', rf'\g<1>{prefix}', m[1]) + '"', html)
@@ -472,6 +481,44 @@ def booking_box():
     return (f'<div class="book" id="plannen">{head}'
             f'<div class="calendly-inline-widget" data-url="{CAL}?hide_gdpr_banner=1" style="min-width:280px;height:680px"></div>'
             f'<script src="https://assets.calendly.com/assets/external/widget.js" async></script></div>')
+
+
+MAIL_TITEL = "Gratis tips <em>in je mail.</em>"
+MAIL_TEKST = ("Af en toe een mail met wat ik in de coaching het vaakst uitleg: trainen, voeding en volhouden. "
+              "Plus een seintje als er een nieuw artikel staat. Afmelden kan altijd.")
+MAIL_AKKOORD = ("Ik wil e-mails ontvangen van MMAK Coaching met tips en nieuws. Afmelden kan altijd. Hoe ik met je "
+                "gegevens omga staat in de <a href=\"privacy.html\">privacyverklaring</a>.")
+
+
+def mail_form(bron, knop="Stuur mij de tips", extra=""):
+    """Aanmeldformulier. js/site.js post dit als JSON naar FormSubmit; bron zegt waar het vandaan komt."""
+    return f"""<form class="mform" data-mail="{FORM}" data-bron="{bron}" data-subject="{FORM_SUBJECT}"{extra}>
+<div class="mform-b"><div class="mform-row">
+<label class="mform-f"><span>Voornaam</span><input type="text" name="naam" autocomplete="given-name" required></label>
+<label class="mform-f"><span>E-mailadres</span><input type="email" name="email" autocomplete="email" required></label></div>
+<label class="mform-hp" aria-hidden="true" tabindex="-1"><span>Laat dit veld leeg</span>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+<label class="mform-akk"><input type="checkbox" name="akkoord" required><span>{MAIL_AKKOORD}</span></label>
+<button class="btn btn-gold" type="submit">{knop}</button></div>
+<div class="mform-msg" role="status" aria-live="polite">
+<p class="mform-ok" hidden>{icon('check')}<span><b>Top, je staat erop!</b> Je krijgt mijn tips vanzelf in je mail.</span></p>
+<p class="mform-err" hidden>{icon('whatsapp-logo')}<span>Het versturen lukte niet. Probeer het zo nog eens of stuur
+me een bericht via <a href="{WA}" target="_blank" rel="noopener">WhatsApp</a>.</span></p></div></form>"""
+
+
+def mail_block(bron, level=2, titel=MAIL_TITEL, tekst=MAIL_TEKST, knop="Stuur mij de tips"):
+    return (f'<div class="mailbox" data-rv><div><p class="eyebrow">Nieuwsbrief</p>'
+            f'<h{level} class="h3 mailbox-h">{titel}</h{level}><p>{tekst}</p></div>'
+            f'{mail_form(bron, knop)}</div>')
+
+
+def popup_html():
+    """Eenmalige uitnodiging. js/popup.js bepaalt wanneer hij mag verschijnen."""
+    return f"""<div class="pop" id="pop" hidden><div class="pop-bd" data-pop="close"></div>
+<div class="pop-card" role="dialog" aria-modal="true" aria-labelledby="pop-t">
+<button class="pop-x" type="button" data-pop="close" aria-label="Sluiten">{icon('x')}</button>
+<p class="eyebrow">Nieuwsbrief</p><h2 class="h3 mailbox-h" id="pop-t">{MAIL_TITEL}</h2>
+<p class="pop-lead">{MAIL_TEKST}</p>{mail_form("popup")}</div></div>"""
 
 
 def consent_html():
@@ -695,7 +742,7 @@ def article(p):
     return (phead("Blog", p["title"], p["lead"], p["photo"], p["alt"],
                   meta=f'{nl_date(p["date"])} &middot; {read_time(p)} min lezen')
             + section(f"""<p class="art-back" data-rv><a class="arrow" href="blog.html">{icon('arrow-left')} Alle artikelen</a></p>
-<div class="art"><div class="art-body">{post_body(p)}</div>
+<div class="art"><div class="art-body">{post_body(p)}{mail_block(f"blog-{p['slug']}")}</div>
 <aside class="art-side"><div class="art-cta"><h2>{POST_CTA[0]}</h2><p>{POST_CTA[1]}</p>
 {btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}
 <p class="art-note">Beginners zijn welkom. Personal training in Den Haag kan op aanvraag.</p></div></aside></div>""")
@@ -817,7 +864,8 @@ def blog_sec():
             f'<h2 class="h2">Lezen over <em>trainen en voeding.</em></h2></div>'
             f'<div class="sec-h-r"><p class="sub">Korte stukken over wat ik in de coaching het vaakst uitleg.</p>'
             f'<a class="arrow" href="blog.html">Alle artikelen {icon("arrow-right")}</a></div></div>')
-    return section(head + f'<div class="posts">{"".join(post_card(p) for p in POSTS[:3])}</div>', "sec sec-sand")
+    return section(head + f'<div class="posts">{"".join(post_card(p) for p in POSTS[:3])}</div>'
+                   + mail_block("home"), "sec sec-sand")
 
 
 def home(vids=(), igs=()):
@@ -1118,8 +1166,8 @@ def num_field(name, label, value, lo, hi, unit):
 
 def calculator_page():
     acts = "".join(f'<option value="{v}"{" selected" if v == "matig" else ""}>{t}</option>' for v, t in ACTIVITEIT)
-    form = f"""<form class="calc" id="calc-form" novalidate>
-<div class="calc-fields" data-rv>
+    form = f"""<div class="calc">
+<form class="calc-fields" id="calc-form" data-rv novalidate>
 {seg("geslacht", [("man", "Man"), ("vrouw", "Vrouw")], "man", "Geslacht")}
 <div class="cf-row">{num_field("leeftijd", "Leeftijd", 30, 14, 90, "jaar")}
 {num_field("lengte", "Lengte", 180, 120, 230, "cm")}
@@ -1127,8 +1175,8 @@ def calculator_page():
 <label class="cf"><span class="cf-l">Hoe actief ben je?</span>
 <span class="cf-in cf-sel"><select id="cf-activiteit" name="activiteit">{acts}</select>{icon("arrow-down")}</span></label>
 {seg("doel", DOELEN, "afvallen", "Wat is je doel?")}
-<p class="cf-note">{icon("check")} Je gegevens blijven in je eigen browser. Er wordt niets verstuurd of opgeslagen.</p>
-</div>
+<p class="cf-note">{icon("check")} Je gegevens blijven in je eigen browser. De berekening wordt niet verstuurd of opgeslagen.</p>
+</form>
 <div class="calc-out" data-rv><div class="res" data-dark>
 <p class="eyebrow">Jouw richtlijn</p>
 <div class="res-n"><b data-out="kcal">...</b><span>kcal per dag</span></div>
@@ -1140,8 +1188,10 @@ def calculator_page():
 </ul>
 <p class="res-note" data-out="melding">Richtlijn, geen medisch advies.</p>
 {btn("Bespreek dit in een kennismaking", "kennismaken.html", "btn-gold", "arrow-up-right")}
-</div></div></form>
-<script src="js/calc.js" defer></script>"""
+<div class="res-mail"><p class="res-mail-t">Stuur mij tips om dit vol te houden</p>
+{mail_form("calculator", "Stuur mij tips", extra=' data-calc')}</div>
+</div></div></div>
+<script src="js/calc.js?v={VER}" defer></script>"""
     uitleg = [
         ("Ruststofwisseling", "Wat je lichaam in rust verbruikt. Berekend met de formule van Mifflin-St Jeor, op "
                               "basis van je geslacht, leeftijd, lengte en gewicht."),

@@ -244,7 +244,7 @@
   var calc = document.getElementById('calc-form');
   if (calc && window.MMAKcalc) {
     var uit = {};
-    calc.querySelectorAll('[data-out]').forEach(function (el) { uit[el.getAttribute('data-out')] = el; });
+    document.querySelectorAll('[data-out]').forEach(function (el) { uit[el.getAttribute('data-out')] = el; });
     var nl = function (n) { return n.toLocaleString('nl-NL'); };
     var toon = function () {
       var d = new FormData(calc);
@@ -270,6 +270,120 @@
     calc.addEventListener('change', toon);
     calc.addEventListener('submit', function (e) { e.preventDefault(); toon(); });
     toon();
+  }
+
+  /* ---------- aanmelden voor de mail ---------- */
+  function veld(f, naam) {
+    var el = f.querySelector('[name="' + naam + '"]');
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  document.querySelectorAll('form[data-mail]').forEach(function (f) {
+    var knop = f.querySelector('button[type=submit]');
+    var ok = f.querySelector('.mform-ok');
+    var err = f.querySelector('.mform-err');
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (f.classList.contains('bezig') || f.classList.contains('is-ok')) return;
+      if (f.checkValidity && !f.checkValidity()) { f.reportValidity(); return; }
+      if (veld(f, '_honey')) { f.classList.add('is-ok'); if (ok) ok.hidden = false; return; }
+
+      var label = knop ? knop.textContent : '';
+      f.classList.add('bezig');
+      if (knop) { knop.disabled = true; knop.textContent = 'Versturen...'; }
+      if (err) err.hidden = true;
+
+      var data = {
+        naam: veld(f, 'naam'),
+        email: veld(f, 'email'),
+        bron: f.getAttribute('data-bron') || '',
+        _subject: f.getAttribute('data-subject') || '',
+        _template: 'table',
+        _captcha: 'false',
+        _honey: ''
+      };
+      if (f.hasAttribute('data-calc')) {
+        var lees = function (k) {
+          var el = document.querySelector('[data-out="' + k + '"]');
+          return el ? el.textContent.trim() : '';
+        };
+        data.kcal = lees('kcal');
+        data.eiwit = lees('eiwit');
+        data.doel = lees('doel');
+      }
+
+      fetch(f.getAttribute('data-mail'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data)
+      })
+        .then(function (r) {
+          if (!r.ok) throw new Error('status ' + r.status);
+          return r.json();
+        })
+        .then(function () {
+          f.classList.remove('bezig');
+          f.classList.add('is-ok');
+          if (ok) ok.hidden = false;
+        })
+        .catch(function () {
+          f.classList.remove('bezig');
+          if (knop) { knop.disabled = false; knop.textContent = label; }
+          if (err) err.hidden = false; // de ingevulde velden blijven staan
+        });
+    });
+  });
+
+  /* ---------- popup: pas na de cookiekeuze, daarna een keer per 30 dagen ---------- */
+  var pop = document.getElementById('pop');
+  if (pop && window.MMAKpopup) {
+    var PKEY = 'mmak_popup';
+    var start = Date.now();
+    var getoond = false;
+    var popTerug = null;
+    var laatst = null;
+    try { laatst = Number(localStorage.getItem(PKEY)) || null; } catch (e) {}
+
+    var gelezen = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      return h > 0 ? Math.min(1, window.scrollY / h) : 1;
+    };
+
+    var sluitPop = function () {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      if (popTerug && popTerug.focus && document.contains(popTerug)) popTerug.focus();
+      popTerug = null;
+    };
+
+    var toonPop = function () {
+      getoond = true;
+      try { localStorage.setItem(PKEY, String(Date.now())); } catch (e) {}
+      popTerug = document.activeElement;
+      pop.hidden = false;
+      var eerste = pop.querySelector('.pop-x');
+      if (eerste) eerste.focus();
+    };
+
+    var probeer = function () {
+      if (!window.MMAKpopup.mag({
+        toegestaan: true, keuzeGemaakt: !!keuze, getoond: getoond,
+        laatst: laatst, nu: Date.now(), seconden: (Date.now() - start) / 1000, scroll: gelezen()
+      })) return;
+      toonPop();
+      clearInterval(tikker);
+    };
+
+    var tikker = setInterval(probeer, 1000);
+    window.addEventListener('scroll', function () { if (!getoond) probeer(); }, { passive: true });
+    pop.addEventListener('click', function (e) {
+      if (e.target.closest('[data-pop]')) sluitPop();
+    });
+    pop.addEventListener('keydown', function (e) { vangFocus(pop.querySelector('.pop-card'), e); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !pop.hidden) sluitPop();
+    });
   }
 
   /* ---------- horizontal scroll rows ---------- */

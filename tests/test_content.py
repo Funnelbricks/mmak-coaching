@@ -193,6 +193,74 @@ class Cookies(unittest.TestCase):
         self.assertIn("youtube-nocookie.com/embed", js)
 
 
+class Mail(unittest.TestCase):
+    """Deel B: elk formulier post naar FormSubmit en vraagt om toestemming, met honeypot."""
+
+    def setUp(self):
+        build.prepare()
+        self.P = build.pages(build.youtube_videos(offline=True), build.instagram_posts())
+
+    def formulieren(self, html):
+        return re.findall(r"<form class=\"mform\".*?</form>", html, re.S)
+
+    def test_adres_en_eindpunt(self):
+        self.assertEqual(build.MAIL, "mitchellmakzakelijk@gmail.com")
+        self.assertEqual(build.FORM, "https://formsubmit.co/ajax/mitchellmakzakelijk@gmail.com")
+
+    def test_elk_formulier_is_compleet(self):
+        totaal = 0
+        for slug in self.P:
+            html = build.render(slug, *self.P[slug], self.P)
+            for f in self.formulieren(html):
+                totaal += 1
+                self.assertIn(f'data-mail="{build.FORM}"', f, slug)
+                self.assertRegex(f, r'data-bron="[a-z0-9-]+"')
+                self.assertIn(f'data-subject="{build.FORM_SUBJECT}"', f, slug)
+                self.assertIn('<input type="checkbox" name="akkoord" required>', f, slug)
+                self.assertIn("Afmelden kan altijd", f, slug)
+                self.assertIn('href="privacy.html"', f.replace("../", ""), slug)
+                self.assertIn('name="_honey"', f, slug)
+                self.assertIn('class="mform-hp"', f, slug)
+                self.assertIn('type="email" name="email"', f, slug)
+                self.assertIn('name="naam"', f, slug)
+                self.assertIn("Top, je staat erop!", f, slug)
+                self.assertIn(build.WA, f, slug)  # terugvalpad als het versturen mislukt
+        self.assertGreater(totaal, 0)
+
+    def test_plaatsingen_met_eigen_bron(self):
+        bronnen = {}
+        for slug in self.P:
+            html = build.render(slug, *self.P[slug], self.P)
+            bronnen[slug] = re.findall(r'data-bron="([^"]+)"', html)
+        self.assertIn("home", bronnen["index"])
+        self.assertIn("calculator", bronnen["calculator"])
+        self.assertIn("blog-je-eerste-weken-in-de-gym", bronnen["blog/je-eerste-weken-in-de-gym"])
+        for slug, lijst in bronnen.items():
+            if slug not in build.GEEN_POPUP:
+                self.assertIn("popup", lijst, slug)
+            self.assertEqual(len(lijst), len(set(lijst)), f"{slug}: dubbele bron")
+
+    def test_geen_popup_op_contact_en_juridisch(self):
+        for slug in build.GEEN_POPUP:
+            if slug not in self.P:
+                continue
+            html = build.render(slug, *self.P[slug], self.P)
+            self.assertNotIn('id="pop"', html, slug)
+            self.assertNotIn("js/popup.js", html, slug)
+
+    def test_popuptekst_belooft_niets(self):
+        html = build.render("index", *self.P["index"], self.P)
+        for woord in ["e-book", "ebook", "gratis schema", "cadeau", "korting"]:
+            self.assertNotIn(woord, html.lower(), woord)
+
+    def test_js_verstuurt_de_afgesproken_velden(self):
+        js = (ROOT / "js" / "site.js").read_text(encoding="utf-8")
+        for stuk in ["_template: 'table'", "_captcha: 'false'", "_honey: ''", "Accept: 'application/json'",
+                     "data-mail", "bron:"]:
+            self.assertIn(stuk, js, stuk)
+        self.assertNotIn("formsubmit.co", js)  # het adres komt uit de markup, niet uit de js
+
+
 class Bouw(unittest.TestCase):
     def setUp(self):
         build.prepare()
