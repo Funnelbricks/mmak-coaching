@@ -594,7 +594,8 @@ def article(p):
     others = [q for q in POSTS if q["slug"] != p["slug"]][:2]
     return (phead("Blog", p["title"], p["lead"], p["photo"], p["alt"],
                   meta=f'{nl_date(p["date"])} &middot; {read_time(p)} min lezen')
-            + section(f"""<div class="art"><div class="art-body">{post_body(p)}</div>
+            + section(f"""<p class="art-back" data-rv><a class="arrow" href="blog.html">{icon('arrow-left')} Alle artikelen</a></p>
+<div class="art"><div class="art-body">{post_body(p)}</div>
 <aside class="art-side"><div class="art-cta"><h2>{POST_CTA[0]}</h2><p>{POST_CTA[1]}</p>
 {btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}
 <p class="art-note">Beginners zijn welkom. Personal training in Den Haag kan op aanvraag.</p></div></aside></div>""")
