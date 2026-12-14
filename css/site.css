@@ -190,6 +190,33 @@ p:last-child{margin-bottom:0}
 .card p{color:var(--muted);margin:0}
 .card .n{position:absolute;top:clamp(20px,2vw,30px);right:clamp(22px,2.2vw,32px);font-family:var(--cond);font-weight:700;font-size:.9rem;letter-spacing:.1em;color:var(--line)}
 
+/* ---------- stappen / lijsten / panelen ---------- */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.2vw,34px)}
+.step{padding-top:clamp(18px,1.8vw,26px);border-top:2px solid var(--line)}
+.step-n{display:block;font-family:var(--cond);font-weight:800;font-size:clamp(1.6rem,2.2vw,2.1rem);line-height:1;letter-spacing:.04em;color:var(--gold-ink)}
+.step h3{margin:.5em 0 .45em}
+.step p{color:var(--muted);margin:0}
+
+.gets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,4vw,72px)}
+.get{display:flex;gap:1em;padding:1.35em 0;border-top:1px solid var(--line);color:var(--muted)}
+.get>.ph{align-self:flex-start;margin-top:.15em;color:var(--gold-ink)}
+.get svg{width:22px;height:22px}
+.get b{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:1.2rem;line-height:1.15;color:var(--ink);margin-bottom:.3em}
+
+.ticks{list-style:none;margin:clamp(22px,2.4vw,32px) 0 0;padding:0;display:flex;flex-direction:column;gap:.75em}
+.ticks li{display:flex;align-items:flex-start;gap:.7em}
+.ticks svg{width:19px;height:19px;flex:none;color:var(--gold-ink);margin-top:.25em}
+
+.split-img{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);gap:clamp(32px,5vw,84px);align-items:center}
+.split-img .mf{max-width:min(100%,520px);margin-inline:auto}
+.ig-one{max-width:min(100%,380px);margin-inline:auto}
+
+.panel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(16px,2vw,32px);align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--rad);padding:clamp(22px,2.4vw,34px);margin-bottom:var(--sp)}
+.panel .ic{width:52px;height:52px;flex:none;border-radius:var(--r);display:grid;place-items:center;background:var(--sand);color:var(--gold-ink)}
+.panel .ic svg{width:25px;height:25px}
+.panel p{margin:.4em 0 0;color:var(--muted);max-width:60ch}
+.panel .btn{flex:none}
+
 /* ---------- everfit app ---------- */
 .app-in{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(32px,4.5vw,76px);align-items:center}
 .app-in h2{margin-bottom:.5em}
@@ -236,7 +263,7 @@ p:last-child{margin-bottom:0}
 .sec-sand .rev{background:var(--paper)}
 .rev-txt{margin:0;color:var(--muted);font-size:1rem;line-height:1.62}
 .rev-who{display:flex;align-items:center;gap:.7em;margin-top:auto;padding-top:1em;border-top:1px solid var(--line)}
-.rev-ini{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--sand);color:var(--gold-ink);font-family:var(--cond);font-weight:700;font-size:1.1rem}
+.rev-ini{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(138,106,47,.12);border:1px solid rgba(138,106,47,.25);color:var(--gold-ink);font-family:var(--cond);font-weight:800;font-size:1.5rem;line-height:1;padding-top:.08em}
 .rev-who b{display:block;font-weight:500;font-size:1rem;color:var(--ink)}
 .rev-who span{font-size:.84rem;color:var(--muted)}
 .rev-foot{display:flex;flex-wrap:wrap;gap:16px clamp(24px,3vw,44px);margin-top:clamp(28px,3vw,44px)}
@@ -406,6 +433,11 @@ p:last-child{margin-bottom:0}
   .story{gap:clamp(28px,5vw,44px)}
   .ba{max-width:min(520px,100%)}
   .calc-band,.rev-top,.foot-cta,.band{grid-template-columns:minmax(0,1fr)}
+  .split-img{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gets{grid-template-columns:minmax(0,1fr)}
+  .panel{grid-template-columns:auto minmax(0,1fr);row-gap:clamp(18px,2.4vw,26px)}
+  .panel .btn{grid-column:1/-1;justify-self:start}
   .chap{grid-template-columns:minmax(0,1fr);gap:clamp(22px,4vw,36px)}
   .chap:nth-child(even)>.chap-txt{order:0}
   .mason{columns:2}
@@ -425,6 +457,7 @@ p:last-child{margin-bottom:0}
 }
 @media (max-width:620px){
   .ig-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:minmax(0,1fr);gap:clamp(22px,4vw,30px)}
   .row>*{flex-basis:min(78vw,300px)}
   .calc-pill{flex-direction:column;align-items:flex-start;gap:4px}
   .phones{display:flex;overflow-x:auto;scrollbar-width:none;gap:12px;margin-inline:calc(-1*var(--pad));padding-inline:var(--pad)}

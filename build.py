@@ -656,11 +656,15 @@ PHONES = f"""<div class="phones" data-rv>
 <p class="phone-note">{icon('check')} Terugkijken op eerdere check-ins</p></div></div>
 </div>"""
 
-EVERFIT = section(f"""<div class="app-in">
+EVERFIT_LEAD = ("Open Everfit voor je volgende training, houd je voortgang bij en kijk terug op je check-ins. Zo weet "
+                "je ook tussen onze gesprekken door precies waar je aan werkt.")
+
+
+def everfit_sec(lead=EVERFIT_LEAD):
+    return section(f"""<div class="app-in">
 <div data-rv><p class="eyebrow">De coachingsapp</p>
 <h2 class="h2">Alles in <em>één app.</em></h2>
-<p class="lead">Open Everfit voor je volgende training, houd je voortgang bij en kijk terug op je check-ins. Zo weet
-je ook tussen onze gesprekken door precies waar je aan werkt.</p>
+<p class="lead">{lead}</p>
 <ul class="app-list">
 <li>{icon('barbell')}<span><b>Je trainingen.</b> Bekijk je oefeningen en houd per training je sets, herhalingen en gewichten bij.</span></li>
 <li>{icon('fork-knife')}<span><b>Je voeding.</b> Je voedingsafspraken staan op een plek. MyFitnessPal kun je aan Everfit koppelen.</span></li>
@@ -714,7 +718,7 @@ def blog_sec():
 
 
 def home(vids=(), igs=()):
-    return (HERO + STORY + AANPAK_SEC + EVERFIT + reviews_sec() + videos_sec(vids) + instagram_sec(igs)
+    return (HERO + STORY + AANPAK_SEC + everfit_sec() + reviews_sec() + videos_sec(vids) + instagram_sec(igs)
             + blog_sec() + section(faq_block(FAQ)))
 
 
@@ -819,16 +823,143 @@ def verhaal_page():
                        eyebrow="Volgende stap", cls="sec sec-sand"))
 
 
+# ---------------------------------------------------------------- coaching
+
+STAPPEN = [
+    ("01", "Kennismaken",
+     "Je stuurt me een bericht via WhatsApp. We bespreken je doel en kijken samen of coaching bij je past. Daarna "
+     "bepaal je zelf of je start."),
+    ("02", "Jouw plan",
+     "Je trainingsschema bouw ik op rond je doel, je ervaring en de dagen waarop je echt kunt trainen. Je "
+     "voedingsplan maken we rond wat je graag eet en rond je drukke dagen."),
+    ("03", "In de app",
+     "Alles komt samen in Everfit: je trainingen met sets, herhalingen en gewichten, je voedingsafspraken en je "
+     "voortgang. MyFitnessPal kun je eraan koppelen."),
+    ("04", "Check-ins",
+     "We bespreken je voortgang: wat goed gaat, waar je vastloopt en waar je je de komende week op richt. Zo "
+     "beweegt het plan mee met je leven."),
+]
+
+KRIJGT = [
+    ("barbell", "Een persoonlijk trainingsschema",
+     "Opgebouwd rond je doel, je ervaring en de dagen die je in een gewone week echt hebt."),
+    ("fork-knife", "Een voedingsplan dat past",
+     "Rond wat je graag eet en rond de dagen waarop je weinig tijd hebt om te koken."),
+    ("chat-circle-dots", "Check-ins over je voortgang",
+     "We kijken terug op je week en bepalen samen waar je je daarna op richt."),
+    ("device-mobile", "Alles in de Everfit app",
+     "Je trainingen, je voedingsafspraken en je voortgang op een plek. Check-ins kun je teruglezen."),
+    ("seal-check", "Beginners zijn welkom",
+     "We beginnen bij wie je nu bent. Je hoeft geen ervaring te hebben om te starten."),
+    ("map-pin", "Personal training in Den Haag",
+     "Samen in de gym staan kan op aanvraag. Stuur me een bericht, dan kijken we wat er mogelijk is."),
+]
+
+VOOR_WIE = [
+    "Je wilt afvallen",
+    "Je wilt aankomen",
+    "Je wilt sterker worden",
+    "Je wilt met meer vertrouwen de gym in",
+    "Je begint net en weet nog niet waar je moet beginnen",
+]
+
+FAQ_EXTRA = [
+    ("Wat gebeurt er in een check-in?",
+     "We kijken terug op je week: wat ging goed, waar liep je vast en wat betekent dat voor de week die komt. Je "
+     "eindigt met een of twee dingen waar je je op richt. De check-ins blijven in de app staan, dus je kunt ze "
+     "teruglezen."),
+    ("Kan ik MyFitnessPal blijven gebruiken?",
+     "Ja. MyFitnessPal kun je aan Everfit koppelen, zodat je voedingsafspraken en wat je eet bij elkaar staan."),
+    ("Wat als mijn week anders loopt dan gepland?",
+     "Dan bespreken we dat in de check-in. Een plan dat niet bij je week past, passen we aan. Daar zijn de "
+     "check-ins voor."),
+    ("Hoe vaak moet ik trainen?",
+     "Je schema past bij het aantal dagen dat je in een gewone week echt haalt. Dat bespreken we bij het maken van "
+     "je plan."),
+]
+
+
+def coaching_page():
+    stappen = "".join(f'<li class="step" data-rv style="--d:{i * .07}s"><span class="step-n">{n}</span>'
+                      f'<h3>{t}</h3><p>{d}</p></li>' for i, (n, t, d) in enumerate(STAPPEN))
+    krijgt = "".join(f'<li class="get">{icon(ic)}<span><b>{t}</b>{d}</span></li>' for ic, t, d in KRIJGT)
+    wie = "".join(f'<li>{icon("check")}<span>{w}</span></li>' for w in VOOR_WIE)
+    return (phead("Online coaching", "Weet waar je <em>aan werkt.</em>",
+                  "Een trainingsschema dat past bij je doel en je dagen, een voedingsplan rond wat je graag eet, en "
+                  "check-ins waarin we samen bijsturen.",
+                  "studio-donker", "Mitchell Mak in de studio", meta="Een coachingstraject, geen pakketten")
+            + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Hoe het werkt</p>'
+                      f'<h2 class="h2">Van bericht <em>naar plan.</em></h2></div>'
+                      f'<p class="sub">Vier stappen. Je zit nergens aan vast voordat we elkaar hebben gesproken.</p>'
+                      f'</div><ol class="steps">{stappen}</ol>')
+            + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Wat je krijgt</p>'
+                      f'<h2 class="h2">Eén traject, <em>helemaal op jou.</em></h2></div>'
+                      f'<p class="sub">Geen pakketten om uit te kiezen. We maken een plan dat bij jouw week past en '
+                      f'sturen het onderweg bij.</p></div>'
+                      f'<ul class="gets">{krijgt}</ul>', "sec sec-sand")
+            + everfit_sec("Je plan staat niet in een pdf die je kwijtraakt. Open Everfit voor je volgende training, "
+                          "houd je sets en gewichten bij en kijk terug op wat we in de check-ins bespraken.")
+            + section(f'<div class="split-img"><div data-rv><p class="eyebrow">Voor wie</p>'
+                      f'<h2 class="h2">Voor wie dit <em>bedoeld is.</em></h2>'
+                      f'<p class="sub">Je hoeft geen doel te hebben dat op een podium eindigt. De meeste mensen die '
+                      f'ik begeleid willen vooral beter in hun vel zitten en weten waar ze aan werken.</p>'
+                      f'<ul class="ticks">{wie}</ul>'
+                      f'<p class="acts">{btn("Kennismaken", "kennismaken.html", "btn-ink", "arrow-up-right")}</p></div>'
+                      f'<div data-rv>{figure("zee-portret-2", "Mitchell Mak aan zee", cls="mf mf-nat")}</div></div>')
+            + section(f'<div class="panel" data-rv><span class="ic">{icon("map-pin")}</span>'
+                      f'<div><h2 class="h3">Personal training in Den Haag</h2>'
+                      f'<p>Liever samen in de gym staan? Personal training in Den Haag kan op aanvraag. Stuur me een '
+                      f'bericht, dan kijken we wat er mogelijk is.</p></div>'
+                      f'{btn("Vraag het via WhatsApp", WA, "btn-line", "whatsapp-logo", ext=True)}</div>'
+                      + faq_block(FAQ + FAQ_EXTRA, title="Alles wat je <em>wilt weten.</em>"), "sec sec-sand")
+            + cta_band("Begin bij <em>een gesprek.</em>",
+                       "We bespreken je doel en kijken of coaching bij je past. Daarna bepaal je zelf of je start.",
+                       btn("Kennismaken", "kennismaken.html", "btn-gold", "arrow-up-right")
+                       + btn("Bekijk de resultaten", "resultaten.html", "btn-line", "arrow-right"),
+                       eyebrow="Volgende stap"))
+
+
+# ---------------------------------------------------------------- resultaten
+
+def resultaten_page(igs):
+    cards = "".join(review_card(n, s, t) for n, s, t in REVIEWS)
+    joas = next((p for p in igs if p["slug"] == "ig-klant-joas"), None)
+    tile = f'<div class="ig-one">{ig_tile(joas)}</div>' if joas else ""
+    return (phead("Resultaten", "Wat anderen <em>ervaren.</em>",
+                  "Alle reviews hieronder staan op Google en zijn door de mensen zelf geschreven.",
+                  "podium-vergelijking", "Mitchell Mak vergelijkt zijn pose met een andere atleet",
+                  meta="4,7 gemiddeld, uit 3 reviews")
+            + section(f'<div class="rev-top"><div data-rv><p class="eyebrow">Google-reviews</p>'
+                      f'<h2 class="h2">Letterlijk zoals ze <em>geschreven zijn.</em></h2>'
+                      f'<p class="sub">Ik plaats ze onbewerkt en voeg er niets aan toe. Wil je ze zelf nalezen of er '
+                      f'een achterlaten? Dat kan op Google.</p></div>{google_badge()}</div>'
+                      f'<div class="revs">{cards}</div>'
+                      f'<div class="rev-foot" data-rv><a class="arrow" href="{REVIEW_URL}" target="_blank" '
+                      f'rel="noopener">Schrijf een review {icon("arrow-up-right")}</a></div>')
+            + section(f'<div class="story"><div class="story-txt" data-rv><p class="eyebrow">Mijn eigen resultaat</p>'
+                      f'<h2 class="h2">Zo begon ik <em>zelf.</em></h2>'
+                      f'<p>Ik woog ooit meer dan 100 kilo. Inmiddels ben ik zo\'n 30 kilo afgevallen en stond ik in '
+                      f'oktober 2026 op het podium van WNBF Nederland.</p>'
+                      f'<p>Het duurde jaren en het ging niet in een rechte lijn. Juist daarom weet ik hoe het is om '
+                      f'te beginnen, en waarom een plan dat bij je leven past meer oplevert dan de strengste week.</p>'
+                      f'<p class="acts">{btn("Lees mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</p>'
+                      f'</div><div data-rv>{ba_block()}</div></div>', "sec sec-sand")
+            + section(f'<div class="split-img"><div data-rv><p class="eyebrow">Op Instagram</p>'
+                      f'<h2 class="h2">Zelfde gewicht. <em>Toch droger.</em></h2>'
+                      f'<p class="sub">Deze post staat op mijn eigen Instagram: het resultaat van drie maanden '
+                      f'online coaching, bij hetzelfde gewicht op de weegschaal. De weegschaal vertelt dus niet het '
+                      f'hele verhaal.</p>'
+                      f'<p class="acts">{btn("Volg @mitchellmakk", IG_URL, "btn-ink", "instagram-logo", ext=True)}</p>'
+                      f'</div>{tile}</div>')
+            + cta_band("Zelf ervaren <em>hoe dit werkt?</em>",
+                       "Stuur me een bericht via WhatsApp. We bespreken je doel en kijken of coaching bij je past.",
+                       btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)
+                       + btn("Bekijk de coaching", "coaching.html", "btn-line", "arrow-right"),
+                       eyebrow="Volgende stap", cls="sec sec-sand"))
+
+
 # Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
 STUBS = {
-    "coaching": ("Coaching | " + SITE, "Persoonlijk trainingsschema, voedingsplan en check-ins in de Everfit app. Beginners welkom.",
-                 phead("Online coaching", "Weet waar je <em>aan werkt.</em>",
-                       "Een trainingsschema dat past bij je doel en je dagen, een voedingsplan rond wat je graag eet, en check-ins waarin we samen bijsturen.",
-                       "studio-donker", "Mitchell Mak in de studio")),
-    "resultaten": ("Resultaten | " + SITE, "Google-reviews van mensen die ik begeleidde, en mijn eigen transformatie.",
-                   phead("Resultaten", "Wat anderen <em>ervaren.</em>",
-                         "Alle reviews hieronder staan op Google en zijn door de mensen zelf geschreven.",
-                         "podium-vergelijking", "Mitchell Mak vergelijkt zijn pose met een andere atleet")),
     "videos": ("Video's | " + SITE, "Alle video's van het YouTube-kanaal van Mitchell Mak en zijn Instagram-posts.",
                phead("Video's", "Meekijken <em>in de praktijk.</em>",
                      "Trainingen, voeding en de weg naar mijn eerste wedstrijd. Nieuwe video's komen hier vanzelf bij.",
@@ -856,6 +987,12 @@ def pages(vids=(), igs=()):
         "mijn-verhaal": ("Mijn verhaal | " + SITE,
                          "Van meer dan 100 kilo naar het podium van WNBF Nederland. Het verhaal achter MMAK Coaching.",
                          verhaal_page()),
+        "coaching": ("Coaching | " + SITE,
+                     "Persoonlijk trainingsschema, voedingsplan en check-ins in de Everfit app. Beginners welkom.",
+                     coaching_page()),
+        "resultaten": ("Resultaten | " + SITE,
+                       "Google-reviews van mensen die ik begeleidde, en mijn eigen transformatie.",
+                       resultaten_page(igs)),
         **STUBS,
         **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }
