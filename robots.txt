@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+Sitemap: https://funnelbricks.github.io/mmak-coaching/sitemap.xml
