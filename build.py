@@ -213,14 +213,81 @@ def foot_html():
 <a class="powered" href="https://funnelbricks.com" target="_blank" rel="noopener">Powered by <img src="img/funnelbricks.svg" alt="" width="17" height="17"><b>Funnelbricks</b></a></div></footer>"""
 
 
-LD = '<script type="application/ld+json">' + __import__("json").dumps({
-    "@context": "https://schema.org", "@type": "ProfessionalService", "name": SITE,
-    "description": "Online coaching met Mitchell Mak: persoonlijk trainingsschema, voedingsplan en check-ins in de Everfit app.",
-    "url": BASE, "image": BASE + "img/og.jpg", "telephone": TEL, "areaServed": "NL",
-    "priceRange": "", "sameAs": [IG_URL, YT_URL],
-    "founder": {"@type": "Person", "name": "Mitchell Mak", "jobTitle": "Online coach", "sameAs": [IG_URL, YT_URL]},
-    "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.7", "reviewCount": "3", "bestRating": "5"},
-}, ensure_ascii=False) + "</script>"
+# ---------------------------------------------------------------- json-ld
+
+ORG_ID, PERSON_ID = BASE + "#mmak", BASE + "#mitchell"
+ORG_DESC = "Online coaching met Mitchell Mak: persoonlijk trainingsschema, voedingsplan en check-ins in de Everfit app."
+
+
+def org_node(rating=False):
+    """De praktijk zelf. De waardering alleen op de pagina's waar de reviews ook echt staan."""
+    node = {"@type": "ProfessionalService", "@id": ORG_ID, "name": SITE, "description": ORG_DESC,
+            "url": BASE, "image": BASE + "img/og.jpg", "telephone": TEL, "areaServed": "NL",
+            "priceRange": "", "sameAs": [IG_URL, YT_URL], "founder": {"@id": PERSON_ID}}
+    if rating:
+        node["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": "4.7",
+                                   "reviewCount": str(len(REVIEWS)), "bestRating": "5"}
+    return node
+
+
+def person_node():
+    return {"@type": "Person", "@id": PERSON_ID, "name": "Mitchell Mak", "jobTitle": "Online coach",
+            "url": BASE + "mijn-verhaal.html", "image": BASE + "img/og.jpg",
+            "sameAs": [IG_URL, YT_URL], "worksFor": {"@id": ORG_ID}}
+
+
+def faq_node(items, url):
+    return {"@type": "FAQPage", "@id": url + "#faq",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
+
+
+def post_node(p):
+    url = f"{BASE}blog/{p['slug']}.html"
+    return {"@type": "BlogPosting", "@id": url, "headline": p["title"], "description": p["lead"],
+            "image": f"{BASE}img/{p['photo']}.webp", "datePublished": p["date"], "dateModified": p["date"],
+            "inLanguage": "nl-NL", "author": {"@id": PERSON_ID}, "publisher": {"@id": ORG_ID},
+            "mainEntityOfPage": url}
+
+
+def ld_graph(slug, title, desc):
+    """Per pagina het juiste schema. Organisatie en persoon staan er altijd in, zodat de ids kloppen."""
+    url = BASE if slug == "index" else f"{BASE}{slug}.html"
+    if slug == "index":
+        return [org_node(rating=True), person_node()]
+    if slug == "mijn-verhaal":
+        return [org_node(), person_node(),
+                {"@type": "AboutPage", "url": url, "name": title, "description": desc,
+                 "mainEntity": {"@id": PERSON_ID}}]
+    if slug == "coaching":
+        return [org_node(), person_node(), faq_node(FAQ + FAQ_EXTRA, url),
+                {"@type": "Service", "name": "Online coaching", "serviceType": "Online coaching",
+                 "description": "Persoonlijk trainingsschema, voedingsplan en check-ins in de Everfit app.",
+                 "provider": {"@id": ORG_ID}, "areaServed": {"@type": "Country", "name": "Nederland"},
+                 "url": url}]
+    if slug == "resultaten":
+        return [org_node(rating=True), person_node()] + [
+            {"@type": "Review", "itemReviewed": {"@id": ORG_ID}, "author": {"@type": "Person", "name": n},
+             "reviewRating": {"@type": "Rating", "ratingValue": str(s), "bestRating": "5"},
+             "reviewBody": t} for n, s, t in REVIEWS]
+    if slug == "kennismaken":
+        return [org_node(), person_node(), {"@type": "ContactPage", "url": url, "name": title,
+                                            "description": desc, "mainEntity": {"@id": ORG_ID}}]
+    if slug == "blog":
+        return [org_node(), person_node(),
+                {"@type": "Blog", "@id": url, "name": f"Blog | {SITE}", "description": desc,
+                 "inLanguage": "nl-NL", "publisher": {"@id": ORG_ID},
+                 "blogPost": [post_node(p) for p in POSTS]}]
+    if slug.startswith("blog/"):
+        p = next(q for q in POSTS if f"blog/{q['slug']}" == slug)
+        return [org_node(), person_node(), post_node(p)]
+    return [org_node(), person_node()]
+
+
+def ld_script(slug, title, desc):
+    data = {"@context": "https://schema.org", "@graph": ld_graph(slug, title, desc)}
+    return ('<script type="application/ld+json">'
+            + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>")
 
 
 def page(slug, title, desc, body, prefix=""):
@@ -236,7 +303,7 @@ def page(slug, title, desc, body, prefix=""):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
-<style>{CSS}</style>{LD if slug == "index" else ""}
+<style>{CSS}</style>{ld_script(slug, title, desc)}
 <script>document.documentElement.classList.add('js')</script></head><body>
 <span id="sentinel" aria-hidden="true"></span>
 {nav_html(slug if "/" not in slug else "blog")}
@@ -745,7 +812,7 @@ CHAPTERS = [
       "je je gewichten noteert, en waarom een schema dat bij je week past meer oplevert dan een schema dat alleen op "
       "papier mooi is.",
       "Dat is precies de kennis die ik nu gebruik als ik met jou een plan maak."],
-     lambda: figure("site-mitchell-portret", "Portret van Mitchell Mak in de gym", cls="mf mf-nat")),
+     lambda: figure("site-mitchell-portret", "Portret van Mitchell Mak", cls="mf mf-nat")),
     ("03", "30 kilo verder",
      ["Inmiddels ben ik zo'n 30 kilo afgevallen.",
       "Het ging niet in een rechte lijn. Er waren weken waarin het liep en weken waarin het niet liep. Wat het "
@@ -967,7 +1034,7 @@ def videos_page(vids, igs):
     cards = "".join(video_card(v, vertical=True) for v in vids)
     tiles = "".join(ig_tile(p) for p in igs)
     shorts = sum(1 for v in vids if v["short"])
-    telling = f"{len(vids)} video's" + (f", waarvan {shorts} shorts" if shorts else "")
+    telling = f"{len(vids)} video's" + (f", waarvan {shorts} short" + ("s" if shorts > 1 else "") if shorts else "")
     return (phead("Video's", "Meekijken <em>in de praktijk.</em>",
                   "Trainingen, voeding en de weg naar mijn eerste wedstrijd. Nieuwe video's komen hier vanzelf bij.",
                   "backstage-coach", "Mitchell Mak backstage met zijn coach", meta=telling)

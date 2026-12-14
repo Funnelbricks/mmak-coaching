@@ -1,0 +1,38 @@
+name: YouTube-feed verversen
+
+# Haalt de feed op, bouwt de site opnieuw en commit alleen als er echt iets veranderd is.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Site bouwen (haalt de YouTube-feed op)
+        run: python build.py
+
+      - name: Tests
+        run: python -m unittest discover -s tests
+
+      - name: Commit en push als er iets veranderd is
+        run: |
+          git add data/youtube.json sitemap.xml robots.txt *.html blog/*.html
+          if git diff --cached --quiet; then
+            echo "Geen wijzigingen in de feed."
+            exit 0
+          fi
+          git config user.name "Funnelbricks"
+          git config user.email "365628186+Funnelbricks@users.noreply.github.com"
+          git commit -m "YouTube-feed bijgewerkt"
+          git push

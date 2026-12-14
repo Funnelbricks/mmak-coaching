@@ -1,5 +1,7 @@
-"""Inhoudelijke regels: boekingsvak, reviews letterlijk, Instagram-selectie, bouwcontrole."""
+"""Inhoudelijke regels: boekingsvak, reviews letterlijk, Instagram-selectie, JSON-LD, bouwcontrole."""
+import json
 import pathlib
+import re
 import sys
 import unittest
 
@@ -104,6 +106,45 @@ class Instagram(unittest.TestCase):
         self.assertIn('target="_blank"', tegel)
         self.assertIn('rel="noopener"', tegel)
         self.assertNotIn("instagram.com/embed", tegel)
+
+
+class JsonLd(unittest.TestCase):
+    def setUp(self):
+        build.prepare()
+        self.P = build.pages(build.youtube_videos(offline=True), build.instagram_posts())
+
+    def types(self, slug):
+        html = build.render(slug, *self.P[slug], self.P)
+        blok = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(blok, slug)
+        graaf = json.loads(blok[1].replace("<\\/", "</"))["@graph"]
+        return {n["@type"]: n for n in graaf}
+
+    def test_elke_pagina_heeft_geldige_json(self):
+        for slug in self.P:
+            t = self.types(slug)
+            self.assertIn("ProfessionalService", t, slug)
+            self.assertIn("Person", t, slug)
+
+    def test_waardering_alleen_waar_de_reviews_staan(self):
+        for slug in self.P:
+            heeft = "aggregateRating" in self.types(slug)["ProfessionalService"]
+            self.assertEqual(heeft, slug in ("index", "resultaten"), slug)
+
+    def test_reviews_letterlijk_in_de_markup(self):
+        html = build.render("resultaten", *self.P["resultaten"], self.P)
+        graaf = json.loads(re.search(r'ld\+json">(.*?)</script>', html, re.S)[1].replace("<\\/", "</"))["@graph"]
+        teksten = [n["reviewBody"] for n in graaf if n["@type"] == "Review"]
+        self.assertEqual(teksten, [t for _, _, t in build.REVIEWS])
+
+    def test_artikel_is_blogposting(self):
+        t = self.types("blog/wat-een-check-in-je-oplevert")
+        self.assertEqual(t["BlogPosting"]["datePublished"], "2026-12-08")
+        self.assertTrue(t["BlogPosting"]["image"].startswith(build.BASE))
+
+    def test_faq_alleen_op_coaching(self):
+        self.assertIn("FAQPage", self.types("coaching"))
+        self.assertNotIn("FAQPage", self.types("kennismaken"))
 
 
 class Bouw(unittest.TestCase):
