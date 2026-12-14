@@ -174,10 +174,11 @@ def section(inner, cls="sec", sid=""):
     return f'<section class="{cls}"{at}><div class="wrap">{inner}</div></section>'
 
 
-def phead(eyebrow, h1, lead, photo, alt):
+def phead(eyebrow, h1, lead, photo, alt, meta=""):
     """Dark page header for the inner pages."""
+    m = f'<p class="phead-meta">{meta}</p>' if meta else ""
     return f"""<section class="phead" data-dark><div class="phead-bg">{img(photo, alt, lazy=False, sizes="100vw")}</div>
-<div class="wrap phead-in"><p class="eyebrow">{eyebrow}</p><h1>{h1}</h1><p class="lead">{lead}</p></div></section>"""
+<div class="wrap phead-in"><p class="eyebrow">{eyebrow}</p><h1>{h1}</h1><p class="lead">{lead}</p>{m}</div></section>"""
 
 
 # ---------------------------------------------------------------- page shell
@@ -331,9 +332,12 @@ def video_card(v):
             f'<span class="yt-meta"><b>{t}</b><span>{v["date"]}</span></span></button>')
 
 
+IG_POS = {"ig-klant-joas": "50% 12%"}  # vierkante uitsnede: kop van de post in beeld houden
+
+
 def ig_tile(p):
     return (f'<a class="ig" href="{p["url"]}" target="_blank" rel="noopener" data-rv>'
-            f'{img("", p["alt"], src=p["img"])}{icon("instagram-logo")}</a>')
+            f'{img("", p["alt"], src=p["img"], pos=IG_POS.get(p["slug"], ""))}{icon("instagram-logo")}</a>')
 
 
 def row(items, label, head):
@@ -367,15 +371,326 @@ def booking_box():
             f'<script src="https://assets.calendly.com/assets/external/widget.js" async></script></div>')
 
 
-def faq_block(items, eyebrow="Vragen", title="Goed om te <em>weten.</em>", photo=None, alt=""):
-    pic = f'<figure class="faq-pic" data-rv>{img(photo, alt, sizes="(max-width:1020px) 100vw, 38vw")}</figure>' if photo else ""
+def faq_block(items, eyebrow="Vragen", title="Goed om te <em>weten.</em>", aside=True):
+    side = (f'<div class="faq-side"><p><b>Staat je vraag er niet bij?</b> Stuur me gerust een bericht. Dan bespreken '
+            f'we je doel en kijken we of coaching bij je past.</p>'
+            f'{btn("Zo werkt kennismaken", "kennismaken.html", "btn-line", "arrow-right")}</div>') if aside else ""
     lst = "".join(f'<details class="faq-i"><summary>{q}{icon("plus")}</summary><p>{a}</p></details>' for q, a in items)
-    return (f'<div class="faq"><div data-rv><p class="eyebrow">{eyebrow}</p><h2 class="h2">{title}</h2>{pic}</div>'
+    return (f'<div class="faq"><div data-rv><p class="eyebrow">{eyebrow}</p><h2 class="h2">{title}</h2>{side}</div>'
             f'<div class="faq-list" data-rv>{lst}</div></div>')
 
 
+# ---------------------------------------------------------------- blog
+
+POSTS = [
+    {
+        "slug": "wat-een-check-in-je-oplevert",
+        "title": "Wat een check-in je oplevert",
+        "date": "2026-12-08",
+        "photo": "site-mitchell-zonsondergang",
+        "alt": "Mitchell Mak bij zonsondergang op de pier",
+        "lead": "Een check-in is geen rapportcijfer. Het is het moment waarop we kijken wat er echt gebeurde, en waar je je de komende week op richt.",
+        "body": [
+            ("p", "Als mensen aan coaching denken, denken ze meestal aan het schema. Logisch: dat is het tastbare "
+                  "deel. Maar het onderdeel waar je op de lange termijn het meeste aan hebt, is de check-in. Dat is "
+                  "het moment waarop we samen terugkijken op je week en bepalen wat er daarna gebeurt."),
+            ("p", "Een check-in is geen rapportcijfer. Ik kijk niet of je het goed of fout hebt gedaan. Ik kijk wat "
+                  "er in jouw week gebeurde, en wat dat betekent voor de week die komt."),
+            ("h2", "Wat ging er goed"),
+            ("p", "We beginnen bij wat wel lukte. Niet om het gesprek leuk te houden, maar omdat daar de informatie "
+                  "zit. Als je drie keer hebt getraind terwijl je er twee had ingepland, wil ik weten hoe dat kwam. "
+                  "Als je op een drukke dag toch een maaltijd met eiwit hebt gehaald, wil ik weten wat je toen deed."),
+            ("p", "Dat klinkt klein, maar dit is precies wat we later gaan herhalen. Wat een keer lukte onder "
+                  "moeilijke omstandigheden, kan de volgende keer je standaard worden."),
+            ("h2", "Waar liep je vast"),
+            ("p", "Daarna kijken we naar wat niet liep. En hier is het belangrijk dat je eerlijk bent, ook als dat "
+                  "ongemakkelijk voelt. Ik heb niets aan een week die er op papier mooi uitziet. Ik heb wat aan de "
+                  "week zoals die echt was."),
+            ("p", "Meestal zit het vastlopen niet in motivatie, maar in de omstandigheden. Je schema stond op drie "
+                  "dagen terwijl je er maar twee hebt. Je avondmaaltijd stond vast terwijl je drie keer per week "
+                  "ergens anders eet. Dat soort dingen los je niet op met meer discipline, maar met een plan dat "
+                  "beter past."),
+            ("h2", "Waar je je de komende week op richt"),
+            ("p", "Een check-in eindigt altijd met iets concreets. Niet met tien punten, maar met een of twee dingen "
+                  "waar je je op richt. Soms is dat een aanpassing in je schema. Soms is het alleen dat je deze week "
+                  "je gewichten noteert, zodat we de week daarna kunnen zien of je zwaarder bent gaan tillen."),
+            ("p", "Dat is ook waarom ik check-ins doe en niet alleen schema's stuur. Een schema is een momentopname. "
+                  "Jouw week verandert, je werk verandert, je herstel verandert. De check-in is het moment waarop het "
+                  "plan meebeweegt met je leven."),
+            ("h2", "Waarom het in de app staat"),
+            ("p", "Alles komt samen in de Everfit app. Je trainingen staan erin met sets, herhalingen en gewichten. "
+                  "Je voedingsafspraken staan erin. Je voortgang staat erin. En de check-ins blijven staan, zodat je "
+                  "ze kunt teruglezen."),
+            ("p", "Dat teruglezen onderschatten veel mensen. Als je midden in een week zit waarin het tegenzit, is "
+                  "het lastig om te zien dat er iets verandert. Als je dan teruggaat naar een check-in van twee "
+                  "maanden geleden, lees je hoe je er toen in stond. Dat geeft vaak meer rust dan welk getal op de "
+                  "weegschaal ook."),
+            ("h2", "Wat je eruit haalt"),
+            ("p", "Na een paar check-ins gebeurt er iets: je gaat zelf anders naar je week kijken. Je merkt eerder "
+                  "waar het misgaat en je weet beter wat je eraan kunt doen. Dat is uiteindelijk het doel. Niet dat "
+                  "je mij nodig blijft hebben, maar dat je zelf weet waar je aan werkt."),
+        ],
+    },
+    {
+        "slug": "je-eerste-weken-in-de-gym",
+        "title": "Je eerste weken in de gym",
+        "date": "2026-12-01",
+        "photo": "studio-donker",
+        "alt": "Mitchell Mak in een donkere studio",
+        "lead": "De eerste weken gaan niet over zwaar tillen. Ze gaan over een schema dat bij je dagen past, de oefeningen leren en opschrijven wat je doet.",
+        "body": [
+            ("p", "De eerste keer in een gym is voor bijna iedereen ongemakkelijk. Je weet niet goed waar je moet "
+                  "beginnen, je hebt het gevoel dat iedereen ziet dat je nieuw bent, en de apparaten zien eruit "
+                  "alsof je er iets mee fout kunt doen. Dat gevoel gaat over, maar niet vanzelf. Het gaat over "
+                  "doordat je een paar weken komt opdagen en merkt dat het went."),
+            ("p", "Ik woog zelf ooit meer dan 100 kilo. Ik weet hoe het is om te beginnen zonder dat je al weet wat "
+                  "je doet. Daarom begin ik met beginners nooit bij het zwaarste deel."),
+            ("h2", "Kies het aantal dagen dat je echt hebt"),
+            ("p", "De grootste fout in de eerste weken is een schema kiezen voor het leven dat je zou willen hebben. "
+                  "Vijf dagen trainen klinkt serieus, maar als je er drie hebt, mislukt dat schema. En dan heb je "
+                  "niet alleen twee trainingen gemist, je hebt ook het gevoel dat je het niet volhoudt."),
+            ("p", "Kies het aantal dagen dat je in een gewone week echt haalt. Niet in je beste week. In een gewone "
+                  "week, met werk, afspraken en een avond waarop je moe bent. Twee of drie goede trainingen per week "
+                  "die je maanden volhoudt, doen meer dan vijf die je drie weken volhoudt."),
+            ("h2", "Leer eerst de oefening, dan het gewicht"),
+            ("p", "In de eerste weken is je doel niet om zwaar te tillen. Je doel is om de beweging te leren. Dat "
+                  "betekent rustige herhalingen, een gewicht waarmee je de hele set netjes kunt uitvoeren, en "
+                  "stoppen voordat je techniek wegzakt."),
+            ("p", "Dat voelt soms te makkelijk. Toch is dit het deel dat later alles bepaalt. Als je een oefening "
+                  "goed hebt geleerd, kun je er jarenlang zwaarder in worden. Als je hem verkeerd hebt geleerd, loop "
+                  "je over een paar maanden vast en weet je niet waarom."),
+            ("h2", "Schrijf op wat je doet"),
+            ("p", "Noteer per oefening je sets, je herhalingen en je gewicht. In de app doe je dat tijdens je "
+                  "training, dus het kost je niets extra. Zonder die gegevens train je elke week opnieuw op gevoel, "
+                  "en gevoel is in de gym een slechte boekhouder."),
+            ("p", "Het mooie is wat er daarna gebeurt. Na een paar weken zie je zwart op wit dat je bij dezelfde "
+                  "oefening meer herhalingen haalt of een stap zwaarder bent gegaan. Dat is vaak het eerste moment "
+                  "waarop het echt gaat leven."),
+            ("h2", "Vertrouwen komt van herhaling"),
+            ("p", "Mensen denken dat ze eerst zelfvertrouwen moeten hebben om de gym in te durven. In de praktijk "
+                  "werkt het andersom. Je gaat, je doet je oefeningen, je gaat weer naar huis. En de week daarna "
+                  "weet je waar je spullen liggen, welk apparaat je nodig hebt en wat je gaat doen."),
+            ("p", "Dat is ook waarom ik je schema zo opbouw dat je in het begin dezelfde oefeningen herhaalt. Niet "
+                  "omdat afwisseling slecht is, maar omdat herhaling je sneller op je gemak stelt dan variatie."),
+            ("h2", "Wat je in week vier merkt"),
+            ("p", "De meeste mensen merken in de eerste weken nog weinig aan de spiegel. Wat ze wel merken is dat de "
+                  "drempel lager wordt. Je hoeft minder na te denken over of je gaat. Je weet wat je gaat doen als "
+                  "je er bent. Dat is precies het fundament waar de rest op gebouwd wordt."),
+        ],
+    },
+    {
+        "slug": "afvallen-zonder-alles-te-schrappen",
+        "title": "Afvallen zonder alles te schrappen",
+        "date": "2026-11-24",
+        "photo": "zee-portret-2",
+        "alt": "Mitchell Mak aan zee",
+        "lead": "Alles tegelijk schrappen houdt bijna niemand vol. Een plan dat rekening houdt met wat je graag eet en met je drukke dagen wel.",
+        "body": [
+            ("p", "Bijna iedereen begint met afvallen op dezelfde manier: alles eruit. Geen brood, geen snacks, geen "
+                  "avondje bestellen. De eerste twee weken gaat dat prima. Daarna komt er een week waarin het leven "
+                  "gewoon doorgaat: een verjaardag, een late werkdag, een avond waarop je te moe bent om te koken."),
+            ("p", "En dan voelt het alsof jij gefaald hebt. Terwijl je vooral een plan had dat niet bij je leven "
+                  "paste."),
+            ("h2", "Begin bij de week die je nu hebt"),
+            ("p", "Voordat je iets verandert, is het handig om te weten hoe je week er echt uitziet. Hoe vaak eet je "
+                  "buiten de deur? Op welke dagen heb je geen tijd om te koken? Wanneer eet je uit gewoonte en "
+                  "wanneer uit honger?"),
+            ("p", "Dat klinkt saai, maar het scheelt je maanden. De meeste mensen hebben niet twintig dingen nodig "
+                  "die anders moeten. Ze hebben er twee of drie, en die zitten bijna altijd in dezelfde momenten van "
+                  "de week."),
+            ("h2", "Houd wat je lekker vindt"),
+            ("p", "Als je favoriete eten volledig uit je plan verdwijnt, heb je geen plan maar een proefperiode. "
+                  "Daarom bouw ik een voedingsplan liever rondom wat je graag eet. Dat betekent niet dat alles kan. "
+                  "Het betekent dat we de dingen die je echt lekker vindt inplannen in plaats van verbieden."),
+            ("p", "Wat daarbij helpt is eiwit. Een maaltijd met voldoende eiwit houdt je langer vol en maakt het "
+                  "makkelijker om de rest van de dag normaal te eten. Dat is vaak het eerste wat we samen aanpassen, "
+                  "nog voordat we naar de rest kijken."),
+            ("h2", "Maak een plan voor je drukke dagen"),
+            ("p", "Je plan wordt niet getest op de rustige zondag. Het wordt getest op de dinsdag waarop je om zeven "
+                  "uur thuiskomt. Daarom spreken we voor die dagen iets korters af: een vaste maaltijd die je zonder "
+                  "nadenken kunt maken, of een keuze die je onderweg kunt halen."),
+            ("p", "Zodra je voor je drukke dagen een antwoord hebt, verdwijnt het grootste deel van het gedoe. Niet "
+                  "omdat die dagen makkelijker worden, maar omdat je er niet meer elke keer opnieuw over hoeft te "
+                  "beslissen."),
+            ("h2", "Consistentie wint van perfectie"),
+            ("p", "Een week waarin je het grootste deel van de tijd je afspraken haalt, is meer waard dan een week "
+                  "die perfect begon en na vier dagen omviel. Dat klinkt als een dooddoener, maar het verandert wel "
+                  "hoe je naar een mindere dag kijkt."),
+            ("p", "Een avond waarop het anders liep is geen reden om de week af te schrijven. Het is een avond. De "
+                  "volgende maaltijd is gewoon weer een maaltijd volgens plan."),
+            ("h2", "Wat je hiermee wint"),
+            ("p", "Rust, vooral. Als je vooraf weet wanneer je traint en wat je ongeveer eet, hoef je er de rest van "
+                  "de dag niet meer over na te denken. Dat scheelt een hoop energie, en het maakt de kans veel groter "
+                  "dat je over een half jaar nog steeds bezig bent."),
+            ("p", "En dat is uiteindelijk wat het verschil maakt. Niet de strengste week, maar de week die je nog "
+                  "twintig keer kunt herhalen."),
+        ],
+    },
+]
+
+POST_CTA = ("Wil je dit samen aanpakken?",
+            "Stuur me een bericht via WhatsApp. We bespreken je doel en kijken of coaching bij je past.")
+
+
+def post_card(p, level=3):
+    return (f'<a class="post" href="blog/{p["slug"]}.html" data-rv>'
+            f'{img(p["photo"], "", sizes="(max-width:860px) 100vw, 32vw")}'
+            f'<span class="post-in"><span class="post-date">{nl_date(p["date"])}</span>'
+            f'<h{level}>{p["title"]}</h{level}>'
+            f'<span class="post-more">Lees verder {icon("arrow-right")}</span></span></a>')
+
+
+def post_body(p):
+    out = []
+    for kind, val in p["body"]:
+        if kind == "h2":
+            out.append(f"<h2>{val}</h2>")
+        elif kind == "ul":
+            out.append("<ul>" + "".join(f"<li>{i}</li>" for i in val) + "</ul>")
+        else:
+            out.append(f"<p>{val}</p>")
+    return "".join(out)
+
+
+def read_time(p):
+    words = len(" ".join(v if isinstance(v, str) else " ".join(v) for _, v in p["body"]).split())
+    return max(2, round(words / 200))
+
+
+def article(p):
+    others = [q for q in POSTS if q["slug"] != p["slug"]][:2]
+    return (phead("Blog", p["title"], p["lead"], p["photo"], p["alt"],
+                  meta=f'{nl_date(p["date"])} &middot; {read_time(p)} min lezen')
+            + section(f"""<div class="art"><div class="art-body">{post_body(p)}</div>
+<aside class="art-side"><div class="art-cta"><h2>{POST_CTA[0]}</h2><p>{POST_CTA[1]}</p>
+{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}
+<p class="art-note">Beginners zijn welkom. Personal training in Den Haag kan op aanvraag.</p></div></aside></div>""")
+            + section(f'<div class="sec-h" data-rv><h2 class="h2">Meer <em>artikelen.</em></h2></div>'
+                      f'<div class="posts posts-2">{"".join(post_card(q) for q in others)}</div>', "sec sec-sand"))
+
+
+BLOG_PAGE = (phead("Blog", "Lezen over <em>trainen en voeding.</em>",
+                   "Korte stukken over wat ik in de coaching het vaakst uitleg. Zonder hypes, wel praktisch.",
+                   "zee-portret-2", "Mitchell Mak aan zee")
+             + section(f'<div class="sec-h" data-rv><h2 class="h2">Alle <em>artikelen.</em></h2>'
+                       f'<p class="sub">Nieuwe stukken komen hier vanzelf bij.</p></div>'
+                       f'<div class="posts">{"".join(post_card(p) for p in POSTS)}</div>'))
+
+
+# ---------------------------------------------------------------- home sections
+
+STORY = section(f"""<div class="story">
+<div class="story-txt" data-rv><p class="eyebrow">Mijn transformatie</p>
+<h2 class="h2">Ik weet hoe het voelt <em>om te beginnen.</em></h2>
+<p>Ik woog ooit meer dan 100 kilo. Inmiddels ben ik zo'n 30 kilo afgevallen en stond ik in oktober 2026 voor het
+eerst op een bodybuildingpodium. Niet omdat ik altijd wist wat ik deed, maar omdat ik ben blijven beginnen.</p>
+<p>Misschien wil je afvallen, aankomen of sterker worden. Misschien wil je vooral beter in je vel zitten en met
+meer vertrouwen de gym in. Dat zijn allemaal goede redenen. We beginnen bij wie je nu bent, niet bij wie je had
+moeten zijn.</p>
+<p class="acts">{btn("Lees mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</p></div>
+<div data-rv><div class="ba" data-ba style="--p:50%">
+{img("site-transformatie-toen", "Mitchell voor zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}
+<div class="ba-after">{img("site-transformatie-later", "Mitchell na zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}</div>
+<input class="ba-range" type="range" min="0" max="100" value="50" step="1" aria-label="Vergelijk toen en later">
+<span class="ba-line"></span><span class="ba-knob">{icon('arrows-left-right')}</span>
+<span class="ba-tag l">Toen</span><span class="ba-tag r">Later</span></div>
+<p class="ba-cap">Mijn eigen voor en na. Sleep de knop om te vergelijken.</p></div>
+</div>""")
+
+AANPAK = [
+    ("barbell", "Training", "Je krijgt een schema dat past bij je doel, je ervaring en de dagen waarop je echt tijd hebt om te trainen."),
+    ("fork-knife", "Voeding", "We kijken naar wat je graag eet en hoe je dagen eruitzien. Daar maken we een plan omheen dat ook op een drukke dag te volgen is."),
+    ("chat-circle-dots", "Check-ins", "We bespreken je voortgang, wat goed gaat en waar je vastloopt. Daarna weet je waar je je de komende week op richt."),
+]
+
+AANPAK_SEC = section(f"""<div class="sec-h split" data-rv><div><p class="eyebrow">Online coaching</p>
+<h2 class="h2">Weet waar je <em>aan werkt.</em></h2></div>
+<p class="sub">Hoe vaak kan ik trainen? Wat eet ik op een drukke dag? En wanneer moet ik iets aanpassen? Dat zijn
+de vragen waar we samen mee aan de slag gaan.</p></div>
+<div class="cards3">{"".join(f'<article class="card" data-rv style="--d:{i * .08}s"><span class="n">0{i + 1}</span><span class="ic">{icon(ic)}</span><h3>{t}</h3><p>{d}</p></article>' for i, (ic, t, d) in enumerate(AANPAK))}</div>
+<p class="acts" data-rv>{btn("Zo werkt de coaching", "coaching.html", "btn-line", "arrow-right")}</p>""", "sec sec-sand")
+
+PHONES = f"""<div class="phones" data-rv>
+<div class="phone"><div class="phone-s">
+<div class="phone-top"><b>Je trainingen</b><span></span></div>
+<div class="phone-row"><span><b>Bankdrukken</b>Borst</span><em>3 x 8</em></div>
+<div class="phone-row"><span><b>Lat pulldown</b>Rug</span><em>3 x 10</em></div>
+<div class="phone-row"><span><b>Beenpers</b>Benen</span><em>3 x 12</em></div>
+<div class="phone-row"><span><b>Biceps curl</b>Armen</span><em>3 x 12</em></div>
+<p class="phone-note">{icon('check')} Je gewichten log je per set</p></div></div>
+<div class="phone"><div class="phone-s">
+<div class="phone-top"><b>Je voeding</b><span></span></div>
+<div class="phone-row"><span><b>Eiwit</b>Bij elke maaltijd</span><em>{icon('check')}</em></div>
+<div class="phone-row"><span><b>Wat je graag eet</b>Blijft erin</span><em>{icon('check')}</em></div>
+<div class="phone-row"><span><b>Drukke dag</b>Kortere variant</span><em>{icon('check')}</em></div>
+<p class="phone-note">{icon('check')} MyFitnessPal koppel je eraan</p></div></div>
+<div class="phone"><div class="phone-s">
+<div class="phone-top"><b>Je voortgang</b><span></span></div>
+<div class="phone-row"><span><b>Check-in</b>Deze week</span><em>{icon('trend-up')}</em></div>
+<div class="phone-bars" aria-hidden="true"><i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:66%"></i><i style="--h:58%"></i><i style="--h:80%"></i></div>
+<p class="phone-note">{icon('check')} Terugkijken op eerdere check-ins</p></div></div>
+</div>"""
+
+EVERFIT = section(f"""<div class="app-in">
+<div data-rv><p class="eyebrow">De coachingsapp</p>
+<h2 class="h2">Alles in <em>één app.</em></h2>
+<p class="lead">Open Everfit voor je volgende training, houd je voortgang bij en kijk terug op je check-ins. Zo weet
+je ook tussen onze gesprekken door precies waar je aan werkt.</p>
+<ul class="app-list">
+<li>{icon('barbell')}<span><b>Je trainingen.</b> Bekijk je oefeningen en houd per training je sets, herhalingen en gewichten bij.</span></li>
+<li>{icon('fork-knife')}<span><b>Je voeding.</b> Je voedingsafspraken staan op een plek. MyFitnessPal kun je aan Everfit koppelen.</span></li>
+<li>{icon('trend-up')}<span><b>Je voortgang.</b> Zie wat er verandert en kijk terug op wat we in eerdere check-ins bespraken.</span></li>
+</ul></div>
+<div>{PHONES}<p class="illu">Illustratie van de app, voorbeeldoefeningen</p></div>
+</div>""", "sec sec-dark")
+
+
+def reviews_sec():
+    cards = "".join(review_card(n, s, t) for n, s, t in REVIEWS)
+    return section(f"""<div class="rev-top"><div data-rv><p class="eyebrow">Reviews</p>
+<h2 class="h2">Wat anderen <em>ervaren.</em></h2>
+<p class="sub">Deze reviews staan op Google en zijn geschreven door de mensen zelf.</p></div>{google_badge()}</div>
+<div class="revs">{cards}</div>
+<div class="rev-foot" data-rv><a class="arrow" href="{REVIEW_URL}" target="_blank" rel="noopener">Schrijf een review {icon('arrow-up-right')}</a>
+<a class="arrow" href="resultaten.html">Bekijk alle resultaten {icon('arrow-right')}</a></div>""")
+
+
+def videos_sec(vids):
+    head = row_head("YouTube", "Laatste <em>video's.</em>",
+                    f'<a class="arrow" href="videos.html">Alle video\'s {icon("arrow-right")}</a>')
+    return section(row([video_card(v) for v in vids[:8]], "Laatste video's", head), "sec sec-sand")
+
+
+def instagram_sec(igs):
+    tiles = "".join(ig_tile(p) for p in igs[:6])
+    return section(f"""<div class="sec-h split" data-rv><div><p class="eyebrow">Instagram</p>
+<h2 class="h2">Kijk mee <em>in de week.</em></h2></div>
+<div class="sec-h-r"><p class="sub">Trainingen, check-ins en de weg naar mijn eerste wedstrijd.</p>
+{btn("Volg @mitchellmakk", IG_URL, "btn-line", "instagram-logo", ext=True)}</div></div>
+<div class="ig-row">{tiles}</div>
+<div class="calc-band" data-dark data-rv>
+<div><p class="eyebrow">Gratis tool</p><h2 class="h2">Bereken je <em>calorieën en eiwit.</em></h2>
+<p>Een richtlijn op basis van je lengte, gewicht, leeftijd, hoe actief je bent en je doel. Richtlijn, geen medisch
+advies, maar wel een goed startpunt voor een gesprek.</p>
+<p class="acts">{btn("Start de berekening", "calculator.html", "btn-gold", "calculator")}</p></div>
+<div class="calc-vis">
+<div class="calc-pill"><span>Calorieën per dag</span><b>kcal</b></div>
+<div class="calc-pill"><span>Eiwit per dag</span><b>gram</b></div>
+<div class="calc-pill"><span>Jouw doel</span><b>afvallen, onderhouden of aankomen</b></div>
+</div></div>""")
+
+
+def blog_sec():
+    head = (f'<div class="sec-h split" data-rv><div><p class="eyebrow">Blog</p>'
+            f'<h2 class="h2">Lezen over <em>trainen en voeding.</em></h2></div>'
+            f'<div class="sec-h-r"><p class="sub">Korte stukken over wat ik in de coaching het vaakst uitleg.</p>'
+            f'<a class="arrow" href="blog.html">Alle artikelen {icon("arrow-right")}</a></div></div>')
+    return section(head + f'<div class="posts">{"".join(post_card(p) for p in POSTS[:3])}</div>', "sec sec-sand")
+
+
 def home(vids=(), igs=()):
-    return HERO
+    return (HERO + STORY + AANPAK_SEC + EVERFIT + reviews_sec() + videos_sec(vids) + instagram_sec(igs)
+            + blog_sec() + section(faq_block(FAQ)))
 
 
 # Inner pages are filled in run 2; they already carry their own header and the closing CTA footer.
@@ -396,13 +711,10 @@ STUBS = {
                phead("Video's", "Meekijken <em>in de praktijk.</em>",
                      "Trainingen, voeding en de weg naar mijn eerste wedstrijd. Nieuwe video's komen hier vanzelf bij.",
                      "backstage-coach", "Mitchell Mak backstage met zijn coach")),
-    "blog": ("Blog | " + SITE, "Artikelen over afvallen, trainen en volhouden, in gewone taal.",
-             phead("Blog", "Lezen over <em>trainen en voeding.</em>",
-                   "Korte stukken over wat ik in de coaching het vaakst uitleg. Zonder hypes, wel praktisch.",
-                   "zee-portret-2", "Mitchell Mak aan zee")),
-    "calculator": ("Calorie- en eiwitcalculator | " + SITE, "Bereken een richtlijn voor je calorieen en eiwit per dag.",
+    "blog": ("Blog | " + SITE, "Artikelen over afvallen, trainen en volhouden, in gewone taal.", BLOG_PAGE),
+    "calculator": ("Calorie- en eiwitcalculator | " + SITE, "Bereken een richtlijn voor je calorieën en eiwit per dag.",
                    phead("Gratis tool", "Calorie- en <em>eiwitcalculator.</em>",
-                         "Een richtlijn voor je calorieen en eiwit per dag, op basis van je gegevens en je doel.",
+                         "Een richtlijn voor je calorieën en eiwit per dag, op basis van je gegevens en je doel.",
                          "site-mitchell-zonsondergang", "Mitchell Mak bij zonsondergang")),
     "kennismaken": ("Kennismaken | " + SITE, "Stuur een bericht via WhatsApp. We bespreken je doel en kijken of coaching past.",
                     phead("Kennismaken", "Begin bij <em>een gesprek.</em>",
@@ -420,6 +732,7 @@ def pages(vids=(), igs=()):
                   "Persoonlijke online coaching: trainingsschema, voedingsplan en check-ins in de Everfit app. We beginnen bij wie je nu bent.",
                   home(vids, igs)),
         **STUBS,
+        **{f"blog/{p['slug']}": (f"{p['title']} | {SITE}", p["lead"], article(p)) for p in POSTS},
     }
     t, d, b = P["kennismaken"]
     P["kennismaken"] = (t, d, b + section(booking_box(), "sec"))
