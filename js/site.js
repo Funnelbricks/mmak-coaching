@@ -82,21 +82,161 @@
     set();
   });
 
-  /* ---------- youtube facades: load the embed on click ---------- */
+  /* ---------- cookietoestemming ---------- */
+  var CKEY = 'mmak_consent';
+  var CJAAR = 365 * 864e5; // na 12 maanden opnieuw vragen
+  var banner = document.getElementById('cc');
+  var dlg = document.getElementById('cc-dlg');
+  var keuze = (function () {
+    try {
+      var o = JSON.parse(localStorage.getItem(CKEY) || 'null');
+      if (o && o.v === 1 && typeof o.ts === 'number' && Date.now() - o.ts < CJAAR) return o;
+    } catch (e) {}
+    return null;
+  })();
+
+  function consentOp(cat) {
+    if (cat === 'noodzakelijk') return true;
+    return !!(keuze && keuze[cat]);
+  }
+  window.mmakConsent = consentOp;
+
+  function toonBanner(aan) {
+    if (!banner) return;
+    if (aan) {
+      banner.hidden = false;
+      requestAnimationFrame(function () { banner.classList.add('in'); });
+    } else {
+      banner.classList.remove('in');
+      banner.hidden = true;
+    }
+  }
+
+  function bewaarKeuze(media, marketing) {
+    keuze = { v: 1, media: !!media, marketing: !!marketing, ts: Date.now() };
+    try { localStorage.setItem(CKEY, JSON.stringify(keuze)); } catch (e) {}
+    toonBanner(false);
+    sluitDlg();
+    document.dispatchEvent(new CustomEvent('mmak:consent', {
+      bubbles: true, detail: { media: keuze.media, marketing: keuze.marketing }
+    }));
+  }
+
+  /* houdt de tab-focus binnen een geopend venster */
+  function vangFocus(box, e) {
+    if (e.key !== 'Tab') return;
+    var f = box.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    if (!f.length) return;
+    var eerste = f[0];
+    var laatste = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
+    else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
+  }
+
+  var ccTerug = null;
+  function openDlg() {
+    if (!dlg) return;
+    dlg.querySelectorAll('[data-cat]').forEach(function (i) {
+      if (!i.disabled) i.checked = consentOp(i.getAttribute('data-cat'));
+    });
+    ccTerug = document.activeElement;
+    dlg.hidden = false;
+    var eerste = dlg.querySelector('.cc-x');
+    if (eerste) eerste.focus();
+  }
+  function sluitDlg() {
+    if (!dlg || dlg.hidden) return;
+    dlg.hidden = true;
+    if (ccTerug && ccTerug.focus && document.contains(ccTerug)) ccTerug.focus();
+    ccTerug = null;
+  }
+  if (dlg) dlg.addEventListener('keydown', function (e) { vangFocus(dlg.querySelector('.cc-box'), e); });
+
+  document.addEventListener('click', function (e) {
+    var knop = e.target.closest && e.target.closest('[data-cc]');
+    if (!knop) return;
+    var wat = knop.getAttribute('data-cc');
+    if (wat === 'all') bewaarKeuze(true, true);
+    else if (wat === 'need') bewaarKeuze(false, false);
+    else if (wat === 'open') openDlg();
+    else if (wat === 'close') sluitDlg();
+    else if (wat === 'save') {
+      var aan = {};
+      dlg.querySelectorAll('[data-cat]').forEach(function (i) { aan[i.getAttribute('data-cat')] = i.checked; });
+      bewaarKeuze(aan.media, aan.marketing);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && dlg && !dlg.hidden) { e.stopPropagation(); sluitDlg(); }
+  });
+
+  if (!keuze) toonBanner(true);
+
+  /* ---------- youtube facades: embed pas na toestemming voor externe media ---------- */
+  function speelVideo(btn, box) {
+    var vraag = box.querySelector('.yt-ask');
+    if (vraag) box.removeChild(vraag);
+    box.classList.remove('vraagt');
+    if (box.querySelector('iframe')) return;
+    var w = document.createElement('div');
+    w.className = 'yt-live';
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + btn.getAttribute('data-yt') + '?autoplay=1';
+    f.title = btn.getAttribute('data-title') || 'Video';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    w.appendChild(f);
+    box.appendChild(w);
+  }
+
+  function vraagMedia(btn, box) {
+    if (box.querySelector('.yt-ask')) return;
+    var vraag = document.createElement('div');
+    vraag.className = 'yt-ask';
+    var tekst = document.createElement('p');
+    tekst.textContent = 'Deze video komt van YouTube. Accepteer externe media om af te spelen.';
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'btn btn-gold';
+    ok.textContent = 'Accepteer en speel af';
+    ok.addEventListener('click', function () {
+      bewaarKeuze(true, consentOp('marketing'));
+      speelVideo(btn, box);
+    });
+    vraag.appendChild(tekst);
+    vraag.appendChild(ok);
+    var link = btn.getAttribute('data-link');
+    if (link) {
+      var a = document.createElement('a');
+      a.className = 'arrow';
+      a.href = link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Op YouTube bekijken';
+      vraag.appendChild(a);
+    }
+    box.appendChild(vraag);
+    box.classList.add('vraagt');
+    ok.focus();
+  }
+
   document.querySelectorAll('[data-yt]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var id = btn.getAttribute('data-yt');
-      var box = btn.querySelector('.yt-th');
+      var box = btn.closest('.yt-th');
       if (!box || box.querySelector('iframe')) return;
-      var w = document.createElement('div');
-      w.className = 'yt-live';
-      var f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1';
-      f.title = btn.getAttribute('data-title') || 'Video';
-      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      f.allowFullscreen = true;
-      w.appendChild(f);
-      box.appendChild(w);
+      if (consentOp('media')) speelVideo(btn, box);
+      else vraagMedia(btn, box);
+    });
+  });
+
+  /* speelt de wachtende video alsnog zodra externe media via de banner wordt geaccepteerd */
+  document.addEventListener('mmak:consent', function (e) {
+    if (!e.detail || !e.detail.media) return;
+    document.querySelectorAll('.yt-ask').forEach(function (vraag) {
+      var box = vraag.parentNode;
+      var btn = box.querySelector('[data-yt]');
+      if (btn) speelVideo(btn, box);
     });
   });
 

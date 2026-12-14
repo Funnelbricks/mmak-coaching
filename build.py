@@ -209,7 +209,8 @@ def foot_html():
 <a href="{REVIEW_URL}" target="_blank" rel="noopener">Schrijf een Google-review</a><span>Personal training in Den Haag op aanvraag</span></div>
 </div>
 <div class="wrap foot-bar"><span>&copy; {YEAR} {SITE}</span>
-<nav aria-label="Juridisch"><a href="privacy.html">Privacy</a></nav>
+<nav aria-label="Juridisch"><a href="privacy.html">Privacy</a>
+<button class="foot-cc" type="button" data-cc="open">Cookie-instellingen</button></nav>
 <a class="powered" href="https://funnelbricks.com" target="_blank" rel="noopener">Powered by <img src="img/funnelbricks.svg" alt="" width="17" height="17"><b>Funnelbricks</b></a></div></footer>"""
 
 
@@ -309,6 +310,7 @@ def page(slug, title, desc, body, prefix=""):
 {nav_html(slug if "/" not in slug else "blog")}
 <main>{body}</main>
 {foot_html()}
+{consent_html()}
 <script src="js/site.js?v={VER}" defer></script></body></html>"""
     if prefix:
         html = re.sub(r'\b(href|src)="(?!https?:|mailto:|tel:|data:|#|/)', rf'\1="{prefix}', html)
@@ -391,14 +393,15 @@ def google_badge():
 
 
 def video_card(v, vertical=False):
-    """Klik-om-te-laden facade. vertical=True geeft shorts een 9:16 tegel (alleen op de videopagina)."""
+    """Klik-om-te-laden facade. De knop ligt over de thumbnail, zodat de toestemmingsvraag er los in past."""
     t = esc(v["title"])
     badge = '<span class="yt-badge">Short</span>' if v["short"] else ""
     cls = "yt yt-v" if vertical and v["short"] else "yt"
-    return (f'<button class="{cls}" type="button" data-yt="{v["id"]}" data-title="{t}" aria-label="Video afspelen: {t}">'
-            f'<span class="yt-th"><img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">'
-            f'{badge}<span class="yt-play">{icon("play-fill")}</span></span>'
-            f'<span class="yt-meta"><b>{t}</b><span>{v["date"]}</span></span></button>')
+    return (f'<div class="{cls}">'
+            f'<div class="yt-th"><img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">{badge}'
+            f'<button class="yt-go" type="button" data-yt="{v["id"]}" data-title="{t}" data-link="{v["link"]}" '
+            f'aria-label="Video afspelen: {t}"><span class="yt-play">{icon("play-fill")}</span></button></div>'
+            f'<div class="yt-meta"><b>{t}</b><span>{v["date"]}</span></div></div>')
 
 
 IG_POS = {"ig-klant-joas": "50% 12%"}  # vierkante uitsnede: kop van de post in beeld houden
@@ -469,6 +472,36 @@ def booking_box():
     return (f'<div class="book" id="plannen">{head}'
             f'<div class="calendly-inline-widget" data-url="{CAL}?hide_gdpr_banner=1" style="min-width:280px;height:680px"></div>'
             f'<script src="https://assets.calendly.com/assets/external/widget.js" async></script></div>')
+
+
+def consent_html():
+    """Cookiebanner plus instellingenvenster. Staat op elke pagina, js/site.js toont hem bij een eerste bezoek."""
+    rijen = [
+        ("noodzakelijk", "Noodzakelijk", "Nodig om de site te laten werken en om jouw keuze te onthouden. Deze kun "
+                         "je niet uitzetten.", True),
+        ("media", "Externe media", "Video's van YouTube. Accepteer je dit, dan laadt een video pas als je er zelf op "
+                  "klikt, via youtube-nocookie.com.", False),
+        ("marketing", "Marketing", "Op dit moment gebruik ik hier niets voor. Komt er later een advertentiepixel, "
+                      "dan geldt de keuze die je hier maakt.", False),
+    ]
+    toggles = "".join(
+        f'<label class="cc-row"><span class="cc-row-t"><b>{t}</b>{d}</span>'
+        f'<span class="cc-sw"><input type="checkbox" data-cat="{k}"{" checked disabled" if vast else ""}>'
+        f'<i aria-hidden="true"></i></span></label>' for k, t, d, vast in rijen)
+    acts = "".join(f'<button class="btn btn-cc" type="button" data-cc="{k}">{t}</button>'
+                   for k, t in [("all", "Alles accepteren"), ("need", "Alleen noodzakelijk"), ("open", "Instellingen")])
+    return f"""<aside class="cc" id="cc" hidden aria-label="Cookiemelding">
+<div class="cc-card" data-dark><p class="cc-h">Cookies op deze site</p>
+<p class="cc-t">Noodzakelijke opslag houdt de site werkend en onthoudt je keuze. Video's van YouTube laden alleen als
+je externe media accepteert. Meer lezen? Dat staat in de <a href="privacy.html">privacyverklaring</a>.</p>
+<div class="cc-acts">{acts}</div></div></aside>
+<div class="cc-dlg" id="cc-dlg" hidden><div class="cc-bd" data-cc="close"></div>
+<div class="cc-box" data-dark role="dialog" aria-modal="true" aria-labelledby="cc-dlg-t">
+<div class="cc-box-h"><p class="h3" id="cc-dlg-t">Cookie-instellingen</p>
+<button class="cc-x" type="button" data-cc="close" aria-label="Instellingen sluiten">{icon('x')}</button></div>
+<div class="cc-box-b">{toggles}</div>
+<div class="cc-box-f"><button class="btn btn-cc" type="button" data-cc="save">Keuze opslaan</button>
+<button class="btn btn-cc" type="button" data-cc="all">Alles accepteren</button></div></div></div>"""
 
 
 def faq_block(items, eyebrow="Vragen", title="Goed om te <em>weten.</em>", aside=True):

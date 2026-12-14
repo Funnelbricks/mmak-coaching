@@ -147,6 +147,52 @@ class JsonLd(unittest.TestCase):
         self.assertNotIn("FAQPage", self.types("kennismaken"))
 
 
+class Cookies(unittest.TestCase):
+    """Deel A: banner op elke pagina, weigeren even makkelijk als accepteren, video's achter toestemming."""
+
+    def setUp(self):
+        build.prepare()
+        self.P = build.pages(build.youtube_videos(offline=True), build.instagram_posts())
+
+    def test_banner_en_instellingen_op_elke_pagina(self):
+        for slug in self.P:
+            html = build.render(slug, *self.P[slug], self.P)
+            self.assertIn('<aside class="cc"', html, slug)
+            self.assertIn('id="cc-dlg"', html, slug)
+            for label in ("Alles accepteren", "Alleen noodzakelijk", "Instellingen"):
+                self.assertIn(f">{label}</button>", html, f"{slug}: {label}")
+            self.assertIn('data-cc="open">Cookie-instellingen</button>', html, slug)
+
+    def test_accepteren_en_weigeren_zelfde_gewicht(self):
+        banner = build.consent_html().split('<div class="cc-acts">')[1].split("</div>")[0]
+        klassen = re.findall(r'<button class="([^"]+)" type="button" data-cc="(all|need)"', banner)
+        self.assertEqual(len(klassen), 2)
+        self.assertEqual(klassen[0][0], klassen[1][0])
+
+    def test_drie_categorieen_met_label(self):
+        box = build.consent_html()
+        for cat, label in [("noodzakelijk", "Noodzakelijk"), ("media", "Externe media"), ("marketing", "Marketing")]:
+            self.assertIn(f'data-cat="{cat}"', box)
+            self.assertIn(f"<b>{label}</b>", box)
+        self.assertIn('data-cat="noodzakelijk" checked disabled', box)
+        self.assertNotIn('data-cat="media" checked', box)
+        self.assertNotIn('data-cat="marketing" checked', box)
+
+    def test_geen_youtube_iframe_zonder_klik(self):
+        for slug in self.P:
+            html = build.render(slug, *self.P[slug], self.P)
+            self.assertNotIn("youtube-nocookie.com/embed", html, slug)
+            self.assertNotIn("<iframe", html, slug)
+
+    def test_js_bewaart_de_keuze_en_vraagt_opnieuw(self):
+        js = (ROOT / "js" / "site.js").read_text(encoding="utf-8")
+        self.assertIn("'mmak_consent'", js)
+        self.assertIn("365 * 864e5", js)  # 12 maanden
+        self.assertIn("window.mmakConsent", js)
+        self.assertIn("'mmak:consent'", js)
+        self.assertIn("youtube-nocookie.com/embed", js)
+
+
 class Bouw(unittest.TestCase):
     def setUp(self):
         build.prepare()
