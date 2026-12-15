@@ -11,7 +11,7 @@
   /* het tegenvlak: kaarten en banden draaien hiernaartoe */
   --flip-bg:var(--blue); --flip-fg:var(--black); --flip-mut:rgba(8,8,8,.75); --flip-faint:rgba(8,8,8,.3);
   --flip-line:rgba(8,8,8,.16); --flip-edge:rgba(8,8,8,.5); --flip-tint:rgba(8,8,8,.07);
-  --flip-field:rgba(255,255,255,.6); --flip-em:var(--black); --flip-em-mark:inset 0 -.1em 0 var(--blue);
+  --flip-field:rgba(255,255,255,.6); --flip-em:var(--black); --flip-em-mark:none;
   --cond:"Barlow Condensed",ui-sans-serif,system-ui,sans-serif;
   --body:"DM Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;
   --pad:clamp(20px,4.5vw,88px);
@@ -35,7 +35,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- vlakken: zwart, blauw, en kaarten die hun vlak omdraaien ---------- */
 .sec:not(.sec-dark),.sec-blue,[data-blue]{--bg:var(--white);--fg:var(--black);--fg-mut:rgba(8,8,8,.75);--faint:rgba(8,8,8,.3);--line:rgba(8,8,8,.16);--edge:rgba(8,8,8,.5);--tint:rgba(8,8,8,.07);--field:rgba(255,255,255,.6);--em:var(--black);--em-mark:none;--flip-bg:var(--black);--flip-fg:var(--white);--flip-mut:rgba(255,255,255,.72);--flip-faint:rgba(255,255,255,.3);--flip-line:rgba(255,255,255,.14);--flip-edge:rgba(255,255,255,.5);--flip-tint:rgba(255,255,255,.06);--flip-field:rgba(255,255,255,.06);--flip-em:var(--blue);--flip-em-mark:none;background:var(--bg);color:var(--fg)}
-[data-dark]{--bg:var(--black);--fg:var(--white);--fg-mut:rgba(255,255,255,.72);--faint:rgba(255,255,255,.3);--line:rgba(255,255,255,.14);--edge:rgba(255,255,255,.5);--tint:rgba(255,255,255,.06);--field:rgba(255,255,255,.06);--em:var(--blue);--em-mark:none;--flip-bg:var(--blue);--flip-fg:var(--black);--flip-mut:rgba(8,8,8,.75);--flip-faint:rgba(8,8,8,.3);--flip-line:rgba(8,8,8,.16);--flip-edge:rgba(8,8,8,.5);--flip-tint:rgba(8,8,8,.07);--flip-field:rgba(255,255,255,.6);--flip-em:var(--black);--flip-em-mark:inset 0 -.1em 0 var(--blue);color:var(--fg)}
+[data-dark]{--bg:var(--black);--fg:var(--white);--fg-mut:rgba(255,255,255,.72);--faint:rgba(255,255,255,.3);--line:rgba(255,255,255,.14);--edge:rgba(255,255,255,.5);--tint:rgba(255,255,255,.06);--field:rgba(255,255,255,.06);--em:var(--blue);--em-mark:none;--flip-bg:var(--blue);--flip-fg:var(--black);--flip-mut:rgba(8,8,8,.75);--flip-faint:rgba(8,8,8,.3);--flip-line:rgba(8,8,8,.16);--flip-edge:rgba(8,8,8,.5);--flip-tint:rgba(8,8,8,.07);--flip-field:rgba(255,255,255,.6);--flip-em:var(--black);--flip-em-mark:none;color:var(--fg)}
 .card,.rev,.chan,.gbadge,.book,.panel,.faq-side,.mailbox,.yt-meta,.band-alt,.calc-band,.res,.art-cta,.pop-card{background:var(--flip-bg);color:var(--flip-fg);--bg:var(--flip-bg);--fg:var(--flip-fg);--fg-mut:var(--flip-mut);--faint:var(--flip-faint);--line:var(--flip-line);--edge:var(--flip-edge);--tint:var(--flip-tint);--field:var(--flip-field);--em:var(--flip-em);--em-mark:var(--flip-em-mark)}
 
 /* ---------- layout ---------- */
@@ -50,7 +50,7 @@ h1,h2,h3,.h1,.h2,.h3{font-family:var(--cond);font-weight:800;text-transform:uppe
 h1,.h1{font-size:clamp(3.1rem,7.2vw,7.2rem)}
 h2,.h2{font-size:clamp(2.4rem,5vw,4.6rem)}
 h3,.h3{font-size:clamp(1.5rem,2vw,1.95rem);font-weight:700;letter-spacing:.005em}
-h1 em,h2 em,.h2 em,h3 em{font-style:normal;color:var(--em);box-shadow:var(--em-mark)}
+h1 em,h2 em,.h2 em,h3 em{font-style:normal;color:var(--em)}
 p{margin:0 0 1em}
 p:last-child{margin-bottom:0}
 
