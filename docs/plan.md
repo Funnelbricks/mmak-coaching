@@ -18,14 +18,19 @@ Current site: https://mmakcoaching.nl (to be replaced completely). Preview targe
 
 ## Brand / look
 
-Colours from the current site, made more neutral, gold only as accent:
-- `--paper #faf8f4` (main bg), `--sand #efe8dc` (alt sections), `--line #d3c6b5`, `--ink #231f1a`, `--muted #655b50`, `--dark #211e19` (hero, story, CTA, footer), `--gold #e5c187` (accent: one word per heading, buttons on dark, stars, rules), `--gold-ink #8a6a2f` (gold text on light bg for contrast ≥ 4.5).
+Palette (run 4, Sem 14-12-2026) — three colours, nothing else:
+- **Raven Black `--black #0b090a`** = the page. Body, hero, page headers, most sections, footer. ~60% of every page.
+- **Powder Blue `--blue #b3e1f2`** = the counter surface. Alternating sections (`.sec-blue`) and the cards/bands on black sections. ~30%.
+- **Poppy Red `--red #e60023`** (hover `--red-h #c4001e`) = accent, used sparingly: primary buttons, icon chips, stars, the heading `<em>` word on black, step/stat numbers, focus ring, slider handle, active states. ~10%. Never a section background and never a block of red text.
+- Text: `#fff` on black (secondary `rgba(255,255,255,.72)`), `#0b090a` on blue (secondary `rgba(11,9,10,.75)`). Lines: `rgba(255,255,255,.14)` on black, `rgba(11,9,10,.16)` on blue; control outlines at 50% for 3:1. Tints of the three colours only, no other hue.
+- Contrast: red is large-text/icon only (4.15:1 on black, 3.4:1 on blue). On a blue section the heading `<em>` is black with a red underline marker instead. `build.py` asserts every token pair (`PALET_PAREN`, `check_palet`) and that no old colour is left in the CSS or the HTML; `tests/test_palette.py` covers the same.
+- CSS mechanics: `:root` carries the surface tokens (`--bg --fg --fg-mut --faint --line --edge --tint --field --em --em-mark`) plus a `--flip-*` set with the opposite surface. `.sec-blue`/`[data-blue]` swap the two; cards and bands (`.card .rev .chan .gbadge .book .panel .faq-side .mailbox .yt-meta .band-alt .calc-band .res .art-cta .pop-card`) read the `--flip-*` set, so a card is always the opposite of the section it sits in. Button classes: `.btn-red` (primary), `.btn-solid` (fg on bg), `.btn-line` (outline).
 - Type: **Barlow Condensed** 600/700/800 UPPERCASE for headings (tight, -0.01em, line-height .92), **DM Sans** 400/500/700 body. Self-host from Google Fonts (download woff2 latin subsets).
 - Wordmark: text `<strong>MMAK</strong> COACHING` (as on current site) in Barlow Condensed. No invented logo mark.
 - Devices (from refs, screenshots in `docs/brief/sheet-cn.jpg`, `sheet-kosso.jpg`; current site `sheet-mmak.jpg`):
-  - CN: big condensed caps hero with one gold word (`<em>`), stats row under the hero, before/after drag slider card, "ALLES IN ÉÉN APP" app section with phone-shaped frames, 3-col review cards with stars, dark CTA band.
+  - CN: big condensed caps hero with one accent word (`<em>`), stats row under the hero, before/after drag slider card, "ALLES IN ÉÉN APP" app section with phone-shaped frames, 3-col review cards with stars, dark CTA band.
   - Kosso: blog cards = full-height photo with title in caps over a dark bottom fade + date chip; dark "gratis test" band linking to the calculator; horizontal scroll row for videos (scroll-snap, hidden scrollbar, arrow buttons).
-  - Buttons: square-ish (radius 4px), caps Barlow Condensed 700 letter-spacing .04em; primary = gold on dark / ink on light.
+  - Buttons: square-ish (radius 4px), caps Barlow Condensed 700 letter-spacing .04em; primary = Poppy Red with white text, secondary = outline or solid in the surface colours.
   - Subtle motion only: fade-up on scroll (IO, `prefers-reduced-motion` = none). Videos are muted autoplay loop playsinline with webp poster, paused when off-screen (IO).
 
 ## Assets (already in repo — do not re-encode)
@@ -62,7 +67,7 @@ Instagram client post `ig-klant-joas` ("Zelfde gewicht. Toch 10x droger." 3 maan
 
 Nav: Home · Mijn verhaal · Coaching · Resultaten · Video's · Blog — CTA "Kennismaken".
 
-1. **index** — dark hero (left: eyebrow "Online coaching met Mitchell Mak", h1 e.g. "STERKER WORDEN. <em>OP JOUW MANIER.</em>", lead from current site, CTA Kennismaken + secondary "Mijn verhaal"; right: `zee-portret-1` portrait with a small looping video card `hoodie-loop`) → stats row (`4,7 ★ Google-reviews` · `~30 kg afgevallen` · `WNBF-podium 2026` · `Coaching in Everfit`) → story teaser on paper (text + before/after drag slider) → aanpak 3 cards (Training / Voeding / Check-ins) → Everfit app section (dark, "ALLES IN <em>ÉÉN APP</em>", 3 phone frames built in HTML/CSS showing illustrative training/voeding/voortgang screens — labelled "Illustratie", no fake numbers beyond example sets) → reviews (3 cards + Google 4,7 badge + write-review link) → laatste video's (scroll row, newest 8 from feed) → Instagram row (6 tiles + follow button) → calculator band (dark, Kosso style) → 3 latest blog cards → FAQ (4 from current site) → footer CTA.
+1. **index** — dark hero (left: eyebrow "Online coaching met Mitchell Mak", h1 e.g. "STERKER WORDEN. <em>OP JOUW MANIER.</em>", lead from current site, CTA Kennismaken + secondary "Mijn verhaal"; right: `zee-portret-1` portrait with a small looping video card `hoodie-loop`) → stats row (`4,7 ★ Google-reviews` · `~30 kg afgevallen` · `WNBF-podium 2026` · `Coaching in Everfit`) → story teaser (text + before/after drag slider) → aanpak 3 cards (Training / Voeding / Check-ins) → Everfit app section (dark, "ALLES IN <em>ÉÉN APP</em>", 3 phone frames built in HTML/CSS showing illustrative training/voeding/voortgang screens — labelled "Illustratie", no fake numbers beyond example sets) → reviews (3 cards + Google 4,7 badge + write-review link) → laatste video's (scroll row, newest 8 from feed) → Instagram row (6 tiles + follow button) → calculator band (dark, Kosso style) → 3 latest blog cards → FAQ (4 from current site) → footer CTA.
 2. **mijn-verhaal** — dark header with `podium-front`; chapter timeline: 01 "Meer dan 100 kilo" (spiegel-voor-1/2/3 + video `spiegel-voor`), 02 "De eerste stap" (start, gym, leren over voeding — keep to known facts), 03 "30 kilo verder" (voor-na-collage, transformatie pair), 04 "Het podium" (oktober 2026, WNBF Nederland, photos podium-*, `backstage-coach`, `medaille-met-coach`, video `medaille-close` + `backstage-pump`), then "Wat ik daarvan meeneem in jouw coaching" (rust van vooraf weten wanneer je traint en wat je eet; acceptatie). Photo grid (masonry via CSS columns) of podium shots. CTA.
 3. **coaching** — hoe het werkt (4 steps: Kennismaken via WhatsApp/gesprek → Jouw plan (training + voeding) → Everfit → Check-ins), wat je krijgt (from Facts), voor wie (afvallen, aankomen, sterker worden, meer vertrouwen in de gym, beginners), personal training Den Haag op aanvraag, full FAQ, CTA. No prices.
 4. **resultaten** — Google rating block, 3 review cards (full text), Mitchell's own before/after, Instagram client post tile, "Schrijf een review" CTA.
@@ -94,7 +99,10 @@ Nav: Home · Mijn verhaal · Coaching · Resultaten · Video's · Blog — CTA "
 - T4 mijn-verhaal · T5 coaching + resultaten · T6 videos · T7 blog + 3 articles · T8 calculator (+ node test) · T9 kennismaken · T10 privacy · T11 GitHub Action, OG image, JSON-LD, final full screenshot pass + Lighthouse-minded check. Commit per task.
 
 **Run 3** (brief: `docs/run3.md`)
-- A cookiebanner + instellingen + YouTube achter toestemming · B e-mailaanmelding via FormSubmit (home, artikelen, calculator, popup) · C privacy, cookies, algemene voorwaarden, disclaimer · D fixes uit Sems review (lichte afsluitband, shorts in een eigen rij). Commit per deel.
+- A cookiebanner + instellingen + YouTube achter toestemming · B e-mailaanmelding via FormSubmit (home, artikelen, calculator, popup) · C privacy, cookies, algemene voorwaarden, disclaimer · D fixes uit Sems review (afsluitband in de tegenkleur, shorts in een eigen rij). Commit per deel.
+
+**Run 4** (brief: `docs/run4.md`)
+- Nieuw palet over de hele site: Raven Black / Powder Blue / Poppy Red (zie Brand / look). Geen goud, creme of bruin meer, ook niet in de rgba-tinten. Layout, inhoud en gedrag blijven gelijk. `scripts/palette.py` (`uv run --with pillow python scripts/palette.py`) meet de verdeling op de volledige desktopafdrukken.
 
 ## Global constraints
 - Python stdlib only for build (pillow allowed only in a one-off script via `uv run --with pillow` for og.jpg). No npm deps in the repo.

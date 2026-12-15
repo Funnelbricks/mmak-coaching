@@ -198,7 +198,7 @@
     tekst.textContent = 'Deze video komt van YouTube. Accepteer externe media om af te spelen.';
     var ok = document.createElement('button');
     ok.type = 'button';
-    ok.className = 'btn btn-gold';
+    ok.className = 'btn btn-red';
     ok.textContent = 'Accepteer en speel af';
     ok.addEventListener('click', function () {
       bewaarKeuze(true, consentOp('marketing'));

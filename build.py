@@ -125,7 +125,7 @@ def logo(href="index.html", cls="logo"):
     return f'<a class="{cls}" href="{href}" aria-label="{SITE}, naar home">{LOGO}</a>'
 
 
-def btn(label, href, cls="btn-gold", ic="arrow-right", ext=False):
+def btn(label, href, cls="btn-red", ic="arrow-right", ext=False):
     tail = ' target="_blank" rel="noopener"' if ext else ""
     return f'<a class="btn {cls}" href="{href}"{tail}>{label}{icon(ic) if ic else ""}</a>'
 
@@ -192,7 +192,7 @@ def nav_html(slug):
         f'<a href="{s}.html"{" aria-current=page" if s == slug else ""}>{t}</a>' for s, t in NAV)
     return f"""<header class="nav"><div class="wrap bar">{logo()}
 <nav class="nav-links" id="menu" aria-label="Hoofdmenu">{links}</nav>
-<div class="nav-r">{btn("Kennismaken", "kennismaken.html", "btn-gold", "arrow-up-right")}
+<div class="nav-r">{btn("Kennismaken", "kennismaken.html", "btn-red", "arrow-up-right")}
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button></div></div></header>"""
 
 
@@ -202,7 +202,7 @@ def foot_html():
     return f"""<footer class="site-foot" data-dark>
 <div class="wrap foot-cta"><div><h2 class="h2">Waar wil jij <em>aan werken?</em></h2>
 <p class="sub">Stuur me een bericht via WhatsApp. We bespreken je doel en kijken of coaching bij je past.</p></div>
-<div class="foot-cta-r">{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}{PRIV_NOOT}</div></div>
+<div class="foot-cta-r">{btn("Kennismaken via WhatsApp", WA, "btn-red", "whatsapp-logo", ext=True)}{PRIV_NOOT}</div></div>
 <div class="wrap foot-grid">
 <div class="foot-brand">{logo()}<p>Online coaching met Mitchell Mak. Persoonlijke begeleiding bij training en voeding, met check-ins in de Everfit app.</p>
 <div class="soc"><a href="{IG_URL}" target="_blank" rel="noopener" aria-label="Instagram">{icon('instagram-logo')}</a>
@@ -309,7 +309,7 @@ def page(slug, title, desc, body, prefix=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">{robots}
-<meta name="color-scheme" content="only light"><meta name="theme-color" content="#211e19">
+<meta name="color-scheme" content="only light"><meta name="theme-color" content="#0b090a">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE}"><meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -347,7 +347,7 @@ HERO = f"""<section class="hero" data-dark><div class="wrap hero-in">
 <div class="hero-txt"><p class="eyebrow">Online coaching met Mitchell Mak</p>
 <h1>Sterker worden. <em>Op jouw manier.</em></h1>
 <p class="lead">{HERO_LEAD}</p>
-<div class="acts">{btn("Kennismaken", "kennismaken.html", "btn-gold", "arrow-up-right")}{btn("Mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</div></div>
+<div class="acts">{btn("Kennismaken", "kennismaken.html", "btn-red", "arrow-up-right")}{btn("Mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</div></div>
 <div class="hero-art" data-rv>
 <figure class="hero-portrait">{img("zee-portret-1", "Mitchell Mak aan zee", lazy=False, sizes="(max-width:1020px) 86vw, 44vw", pos="50% 24%")}</figure>
 <p class="hero-tag">{icon('medal')} WNBF 2026</p>
@@ -450,7 +450,7 @@ def ba_block(cap="Mijn eigen voor en na. Sleep de knop om te vergelijken."):
 
 def cta_band(title, text, acts, eyebrow="Volgende stap", cls="sec"):
     """Afgeronde band met een kop en knoppen. Licht, zodat hij niet botst met de donkere footer-CTA."""
-    return section(f'<div class="band band-light" data-rv><div><p class="eyebrow">{eyebrow}</p>'
+    return section(f'<div class="band band-alt" data-rv><div><p class="eyebrow">{eyebrow}</p>'
                    f'<h2 class="h2">{title}</h2><p>{text}</p></div>'
                    f'<div class="band-acts">{acts}</div></div>', cls)
 
@@ -483,7 +483,7 @@ def booking_box():
         return (f'<div class="book" id="plannen">{head}'
                 f'<div class="book-body"><p class="book-lead">Plan je kennismaking via WhatsApp. Stuur me een bericht, '
                 f'dan bespreken we je doel en kijken we samen of coaching bij je past.</p>'
-                f'{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}'
+                f'{btn("Kennismaken via WhatsApp", WA, "btn-red", "whatsapp-logo", ext=True)}'
                 f'<p class="book-note">Liever bellen? {TEL_TXT}</p>{PRIV_NOOT}</div></div>')
     return (f'<div class="book" id="plannen">{head}'
             f'<div class="calendly-inline-widget" data-url="{CAL}?hide_gdpr_banner=1" style="min-width:280px;height:680px"></div>'
@@ -506,7 +506,7 @@ def mail_form(bron, knop="Stuur mij de tips", extra=""):
 <label class="mform-hp" aria-hidden="true" tabindex="-1"><span>Laat dit veld leeg</span>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
 <label class="mform-akk"><input type="checkbox" name="akkoord" required><span>{MAIL_AKKOORD}</span></label>
-<button class="btn btn-gold" type="submit">{knop}</button></div>
+<button class="btn btn-red" type="submit">{knop}</button></div>
 <div class="mform-msg" role="status" aria-live="polite">
 <p class="mform-ok" hidden>{icon('check')}<span><b>Top, je staat erop!</b> Je krijgt mijn tips vanzelf in je mail.</span></p>
 <p class="mform-err" hidden>{icon('whatsapp-logo')}<span>Het versturen lukte niet. Probeer het zo nog eens of stuur
@@ -751,10 +751,10 @@ def article(p):
             + section(f"""<p class="art-back" data-rv><a class="arrow" href="blog.html">{icon('arrow-left')} Alle artikelen</a></p>
 <div class="art"><div class="art-body">{post_body(p)}{mail_block(f"blog-{p['slug']}")}</div>
 <aside class="art-side"><div class="art-cta"><h2>{POST_CTA[0]}</h2><p>{POST_CTA[1]}</p>
-{btn("Kennismaken via WhatsApp", WA, "btn-gold", "whatsapp-logo", ext=True)}
+{btn("Kennismaken via WhatsApp", WA, "btn-red", "whatsapp-logo", ext=True)}
 <p class="art-note">Beginners zijn welkom. Personal training in Den Haag kan op aanvraag.</p></div></aside></div>""")
             + section(f'<div class="sec-h" data-rv><h2 class="h2">Meer <em>artikelen.</em></h2></div>'
-                      f'<div class="posts posts-2">{"".join(post_card(q) for q in others)}</div>', "sec sec-sand"))
+                      f'<div class="posts posts-2">{"".join(post_card(q) for q in others)}</div>', "sec sec-blue"))
 
 
 BLOG_PAGE = (phead("Blog", "Lezen over <em>trainen en voeding.</em>",
@@ -762,7 +762,7 @@ BLOG_PAGE = (phead("Blog", "Lezen over <em>trainen en voeding.</em>",
                    "zee-portret-2", "Mitchell Mak aan zee")
              + section(f'<div class="sec-h" data-rv><h2 class="h2">Alle <em>artikelen.</em></h2>'
                        f'<p class="sub">Nieuwe stukken komen hier vanzelf bij.</p></div>'
-                       f'<div class="posts">{"".join(post_card(p) for p in POSTS)}</div>'))
+                       f'<div class="posts">{"".join(post_card(p) for p in POSTS)}</div>', "sec sec-blue"))
 
 
 # ---------------------------------------------------------------- home sections
@@ -790,7 +790,7 @@ AANPAK_SEC = section(f"""<div class="sec-h split" data-rv><div><p class="eyebrow
 <p class="sub">Hoe vaak kan ik trainen? Wat eet ik op een drukke dag? En wanneer moet ik iets aanpassen? Dat zijn
 de vragen waar we samen mee aan de slag gaan.</p></div>
 <div class="cards3">{"".join(f'<article class="card" data-rv style="--d:{i * .08}s"><span class="n">0{i + 1}</span><span class="ic">{icon(ic)}</span><h3>{t}</h3><p>{d}</p></article>' for i, (ic, t, d) in enumerate(AANPAK))}</div>
-<p class="acts" data-rv>{btn("Zo werkt de coaching", "coaching.html", "btn-line", "arrow-right")}</p>""", "sec sec-sand")
+<p class="acts" data-rv>{btn("Zo werkt de coaching", "coaching.html", "btn-line", "arrow-right")}</p>""", "sec sec-blue")
 
 PHONES = f"""<div class="phones" data-rv>
 <div class="phone"><div class="phone-s">
@@ -838,13 +838,13 @@ def reviews_sec():
 <p class="sub">Deze reviews staan op Google en zijn geschreven door de mensen zelf.</p></div>{google_badge()}</div>
 <div class="revs">{cards}</div>
 <div class="rev-foot" data-rv><a class="arrow" href="{REVIEW_URL}" target="_blank" rel="noopener">Schrijf een review {icon('arrow-up-right')}</a>
-<a class="arrow" href="resultaten.html">Bekijk alle resultaten {icon('arrow-right')}</a></div>""")
+<a class="arrow" href="resultaten.html">Bekijk alle resultaten {icon('arrow-right')}</a></div>""", "sec sec-blue")
 
 
 def videos_sec(vids):
     head = row_head("YouTube", "Laatste <em>video's.</em>",
                     f'<a class="arrow" href="videos.html">Alle video\'s {icon("arrow-right")}</a>')
-    return section(row([video_card(v) for v in vids[:8]], "Laatste video's", head), "sec sec-sand")
+    return section(row([video_card(v) for v in vids[:8]], "Laatste video's", head))
 
 
 def instagram_sec(igs):
@@ -854,11 +854,11 @@ def instagram_sec(igs):
 <div class="sec-h-r"><p class="sub">Trainingen, check-ins en de weg naar mijn eerste wedstrijd.</p>
 {btn("Volg @mitchellmakk", IG_URL, "btn-line", "instagram-logo", ext=True)}</div></div>
 <div class="ig-row">{tiles}</div>
-<div class="calc-band" data-dark data-rv>
+<div class="calc-band" data-rv>
 <div><p class="eyebrow">Gratis tool</p><h2 class="h2">Bereken je <em>calorieën en eiwit.</em></h2>
 <p>Een richtlijn op basis van je lengte, gewicht, leeftijd, hoe actief je bent en je doel. Richtlijn, geen medisch
 advies, maar wel een goed startpunt voor een gesprek.</p>
-<p class="acts">{btn("Start de berekening", "calculator.html", "btn-gold", "calculator")}</p></div>
+<p class="acts">{btn("Start de berekening", "calculator.html", "btn-red", "calculator")}</p></div>
 <div class="calc-vis">
 <div class="calc-pill"><span>Calorieën per dag</span><b>kcal</b></div>
 <div class="calc-pill"><span>Eiwit per dag</span><b>gram</b></div>
@@ -872,7 +872,7 @@ def blog_sec():
             f'<div class="sec-h-r"><p class="sub">Korte stukken over wat ik in de coaching het vaakst uitleg.</p>'
             f'<a class="arrow" href="blog.html">Alle artikelen {icon("arrow-right")}</a></div></div>')
     return section(head + f'<div class="posts">{"".join(post_card(p) for p in POSTS[:3])}</div>'
-                   + mail_block("home"), "sec sec-sand")
+                   + mail_block("home"), "sec sec-blue")
 
 
 def home(vids=(), igs=()):
@@ -968,17 +968,17 @@ def verhaal_page():
                       f'<h2 class="h2">Wat ik daarvan meeneem <em>in jouw coaching.</em></h2></div>'
                       f'<p class="sub">Ik heb niet de makkelijkste route gelopen. Juist daardoor weet ik welke '
                       f'dingen het verschil maken als je begint.</p></div>'
-                      f'<div class="cards3">{cards}</div>', "sec sec-sand")
+                      f'<div class="cards3">{cards}</div>', "sec sec-blue")
             + section(f'<div class="sec-h" data-rv><p class="eyebrow">In beeld</p>'
                       f'<h2 class="h2">WNBF Nederland, <em>oktober 2026.</em></h2>'
                       f'<p class="sub">De dag zelf, backstage en op het podium.</p></div>'
-                      f'<div class="mason">{gal}</div>')
+                      f'<div class="mason">{gal}</div>', "sec sec-blue")
             + cta_band("Zo ziet de <em>coaching eruit.</em>",
                        "Een trainingsschema dat bij je dagen past, een voedingsplan rond wat je graag eet en "
                        "check-ins waarin we samen bijsturen.",
-                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
+                       btn("Bekijk de coaching", "coaching.html", "btn-solid", "arrow-right")
                        + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
-                       eyebrow="Volgende stap", cls="sec sec-sand"))
+                       eyebrow="Volgende stap", cls="sec sec-blue"))
 
 
 # ---------------------------------------------------------------- coaching
@@ -1054,7 +1054,7 @@ def coaching_page():
                       f'<h2 class="h2">Eén traject, <em>helemaal op jou.</em></h2></div>'
                       f'<p class="sub">Geen pakketten om uit te kiezen. We maken een plan dat bij jouw week past en '
                       f'sturen het onderweg bij.</p></div>'
-                      f'<ul class="gets">{krijgt}</ul>', "sec sec-sand")
+                      f'<ul class="gets">{krijgt}</ul>', "sec sec-blue")
             + everfit_sec("Je plan staat niet in een pdf die je kwijtraakt. Open Everfit voor je volgende training, "
                           "houd je sets en gewichten bij en kijk terug op wat we in de check-ins bespraken.")
             + section(f'<div class="split-img"><div data-rv><p class="eyebrow">Voor wie</p>'
@@ -1062,14 +1062,15 @@ def coaching_page():
                       f'<p class="sub">Je hoeft geen doel te hebben dat op een podium eindigt. De meeste mensen die '
                       f'ik begeleid willen vooral beter in hun vel zitten en weten waar ze aan werken.</p>'
                       f'<ul class="ticks">{wie}</ul>'
-                      f'<p class="acts">{btn("Kennismaken", "kennismaken.html", "btn-ink", "arrow-up-right")}</p></div>'
-                      f'<div data-rv>{figure("zee-portret-2", "Mitchell Mak aan zee", cls="mf mf-nat")}</div></div>')
+                      f'<p class="acts">{btn("Kennismaken", "kennismaken.html", "btn-solid", "arrow-up-right")}</p></div>'
+                      f'<div data-rv>{figure("zee-portret-2", "Mitchell Mak aan zee", cls="mf mf-nat")}</div></div>',
+                      "sec sec-blue")
             + section(f'<div class="panel" data-rv><span class="ic">{icon("map-pin")}</span>'
                       f'<div><h2 class="h3">Personal training in Den Haag</h2>'
                       f'<p>Liever samen in de gym staan? Personal training in Den Haag kan op aanvraag. Stuur me een '
                       f'bericht, dan kijken we wat er mogelijk is.</p></div>'
                       f'{btn("Vraag het via WhatsApp", WA, "btn-line", "whatsapp-logo", ext=True)}</div>'
-                      + faq_block(FAQ + FAQ_EXTRA, title="Alles wat je <em>wilt weten.</em>"), "sec sec-sand"))
+                      + faq_block(FAQ + FAQ_EXTRA, title="Alles wat je <em>wilt weten.</em>")))
     # Geen eigen CTA-band meer: die zei hetzelfde als de CTA-rij in de footer.
 
 
@@ -1089,7 +1090,7 @@ def resultaten_page(igs):
                       f'een achterlaten? Dat kan op Google.</p></div>{google_badge()}</div>'
                       f'<div class="revs">{cards}</div>'
                       f'<div class="rev-foot" data-rv><a class="arrow" href="{REVIEW_URL}" target="_blank" '
-                      f'rel="noopener">Schrijf een review {icon("arrow-up-right")}</a></div>')
+                      f'rel="noopener">Schrijf een review {icon("arrow-up-right")}</a></div>', "sec sec-blue")
             + section(f'<div class="story"><div class="story-txt" data-rv><p class="eyebrow">Mijn eigen resultaat</p>'
                       f'<h2 class="h2">Zo begon ik <em>zelf.</em></h2>'
                       f'<p>Ik woog ooit meer dan 100 kilo. Inmiddels ben ik zo\'n 30 kilo afgevallen en stond ik in '
@@ -1097,20 +1098,20 @@ def resultaten_page(igs):
                       f'<p>Het duurde jaren en het ging niet in een rechte lijn. Juist daarom weet ik hoe het is om '
                       f'te beginnen, en waarom een plan dat bij je leven past meer oplevert dan de strengste week.</p>'
                       f'<p class="acts">{btn("Lees mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</p>'
-                      f'</div><div data-rv>{ba_block()}</div></div>', "sec sec-sand")
+                      f'</div><div data-rv>{ba_block()}</div></div>')
             + section(f'<div class="split-img"><div data-rv><p class="eyebrow">Op Instagram</p>'
                       f'<h2 class="h2">Zelfde gewicht. <em>Toch droger.</em></h2>'
                       f'<p class="sub">Deze post staat op mijn eigen Instagram: het resultaat van drie maanden '
                       f'online coaching, bij hetzelfde gewicht op de weegschaal. De weegschaal vertelt dus niet het '
                       f'hele verhaal.</p>'
-                      f'<p class="acts">{btn("Volg @mitchellmakk", IG_URL, "btn-ink", "instagram-logo", ext=True)}</p>'
-                      f'</div>{tile}</div>')
+                      f'<p class="acts">{btn("Volg @mitchellmakk", IG_URL, "btn-solid", "instagram-logo", ext=True)}</p>'
+                      f'</div>{tile}</div>', "sec sec-blue")
             + cta_band("Zelf ervaren <em>hoe dit werkt?</em>",
                        "In de coaching maken we een trainingsschema en een voedingsplan die bij jouw week passen, en "
                        "sturen we in de check-ins samen bij.",
-                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
+                       btn("Bekijk de coaching", "coaching.html", "btn-solid", "arrow-right")
                        + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
-                       eyebrow="Volgende stap", cls="sec sec-sand"))
+                       eyebrow="Volgende stap"))
 
 
 # ---------------------------------------------------------------- video's
@@ -1120,7 +1121,7 @@ def shorts_sec(shorts):
     if not shorts:
         return ""
     head = row_head("Shorts", "Korte <em>video's.</em>", nav=len(shorts) > 2)
-    return section(row([video_card(v, vertical=True) for v in shorts], "Shorts", head), "sec sec-sand")
+    return section(row([video_card(v, vertical=True) for v in shorts], "Shorts", head), "sec sec-blue")
 
 
 def videos_page(vids, igs):
@@ -1147,9 +1148,9 @@ def videos_page(vids, igs):
                       f'<div class="ig-row ig-row-4">{tiles}</div>')
             + cta_band("Liever een plan <em>dan losse tips?</em>",
                        "In de coaching maken we een trainingsschema en een voedingsplan die bij jouw week passen.",
-                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
+                       btn("Bekijk de coaching", "coaching.html", "btn-solid", "arrow-right")
                        + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
-                       eyebrow="Volgende stap", cls="sec sec-sand"))
+                       eyebrow="Volgende stap", cls="sec sec-blue"))
 
 
 # ---------------------------------------------------------------- calculator
@@ -1191,7 +1192,7 @@ def calculator_page():
 {seg("doel", DOELEN, "afvallen", "Wat is je doel?")}
 <p class="cf-note">{icon("check")} Je gegevens blijven in je eigen browser. De berekening wordt niet verstuurd of opgeslagen.</p>
 </form>
-<div class="calc-out" data-rv><div class="res" data-dark>
+<div class="calc-out" data-rv><div class="res">
 <p class="eyebrow">Jouw richtlijn</p>
 <div class="res-n"><b data-out="kcal">...</b><span>kcal per dag</span></div>
 <div class="res-n res-n2"><b data-out="eiwit">...</b><span>gram eiwit per dag</span></div>
@@ -1201,7 +1202,7 @@ def calculator_page():
 <li><span>Jouw doel</span><b data-out="doel">...</b></li>
 </ul>
 <p class="res-note" data-out="melding">Richtlijn, geen medisch advies.</p>
-{btn("Bespreek dit in een kennismaking", "kennismaken.html", "btn-gold", "arrow-up-right")}
+{btn("Bespreek dit in een kennismaking", "kennismaken.html", "btn-red", "arrow-up-right")}
 <div class="res-mail"><p class="res-mail-t">Stuur mij tips om dit vol te houden</p>
 {mail_form("calculator", "Stuur mij tips", extra=' data-calc')}</div>
 </div></div></div>
@@ -1225,11 +1226,11 @@ def calculator_page():
                       f'<h2 class="h2">Waar deze getallen <em>vandaan komen.</em></h2></div>'
                       f'<p class="sub">Een calculator kent jouw week niet. Zie de uitkomst als een startpunt dat we '
                       f'samen bijstellen aan de hand van wat de weegschaal en je trainingen laten zien.</p></div>'
-                      f'<ul class="gets">{rijen}</ul>', "sec sec-sand")
+                      f'<ul class="gets">{rijen}</ul>', "sec sec-blue")
             + cta_band("Wat betekent dit <em>voor jou?</em>",
                        "Een getal is een startpunt, geen plan. In de coaching bouwen we er een voedingsplan omheen "
                        "dat past bij wat je graag eet en bij je drukke dagen.",
-                       btn("Bekijk de coaching", "coaching.html", "btn-ink", "arrow-right")
+                       btn("Bekijk de coaching", "coaching.html", "btn-solid", "arrow-right")
                        + btn("Kennismaken", "kennismaken.html", "btn-line", "arrow-up-right"),
                        eyebrow="Volgende stap"))
 
@@ -1281,12 +1282,12 @@ def kennismaken_page():
             + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Wat kun je verwachten</p>'
                       f'<h2 class="h2">Een gesprek, <em>geen verkooppraatje.</em></h2></div>'
                       f'<p class="sub">We kijken of ik je verder kan helpen. Zo niet, dan hoor je dat gewoon.</p>'
-                      f'</div><div class="cards3">{cards}</div>', "sec sec-sand")
+                      f'</div><div class="cards3">{cards}</div>', "sec sec-blue")
             + section(f'<div class="sec-h" data-rv><p class="eyebrow">Contact</p>'
                       f'<h2 class="h2">Waar je me <em>bereikt.</em></h2>'
                       f'<p class="sub">Personal training in Den Haag kan op aanvraag. Stel die vraag gerust via '
                       f'hetzelfde kanaal.</p></div><div class="chans">{kanalen}</div>')
-            + section(faq_block(FAQ, title="Nog even <em>dit.</em>", aside=False), "sec sec-sand"))
+            + section(faq_block(FAQ, title="Nog even <em>dit.</em>", aside=False), "sec sec-blue"))
 
 
 # ---------------------------------------------------------------- juridische pagina's
@@ -1526,7 +1527,7 @@ def cookie_blokken():
         ]),
         ("Je keuze wijzigen of intrekken", [
             "Je kunt je keuze op elk moment aanpassen. Dat verandert alleen wat er vanaf dat moment gebeurt.",
-            '<button class="btn btn-ink" type="button" data-cc="open">Cookie-instellingen openen</button>',
+            '<button class="btn btn-solid" type="button" data-cc="open">Cookie-instellingen openen</button>',
             "Onderaan elke pagina staat dezelfde knop, bij <b>Cookie-instellingen</b>.",
         ]),
         ("Opslag wissen in je browser", [
@@ -1813,6 +1814,61 @@ def pages(vids=(), igs=()):
     return P
 
 
+# ---------------------------------------------------------------- palet
+
+PALET = {"black": "#0b090a", "blue": "#b3e1f2", "red": "#e60023", "red-h": "#c4001e", "white": "#ffffff"}
+
+# Resten van het oude goud/creme/bruin-palet. Komt er een terug, dan valt de build om.
+OUD_PALET = ("#faf8f4", "#efe8dc", "#d3c6b5", "#231f1a", "#655b50", "#211e19", "#e5c187", "#8a6a2f",
+             "#f5f0e8", "#a99d8d", "#3b342b", "#2a2219", "#15130f", "#1a1713", "#262219", "#332c23",
+             "#2b2620", "#f0d3a3", "#3a332b", "229,193,135", "245,240,232", "250,248,244", "20,17,13",
+             "27,24,20", "26,23,19", "33,30,25", "138,106,47", "35,31,26", "18,16,13")
+
+
+def _kanaal(waarde):
+    c = waarde / 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def helderheid(kleur, onder=None, alpha=1.0):
+    """Relatieve helderheid (WCAG). Een doorzichtige kleur wordt eerst over `onder` gelegd."""
+    h = kleur.lstrip("#")
+    rgb = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    if onder is not None and alpha < 1:
+        o = onder.lstrip("#")
+        rgb = [alpha * v + (1 - alpha) * int(o[i:i + 2], 16) for v, i in zip(rgb, (0, 2, 4))]
+    return 0.2126 * _kanaal(rgb[0]) + 0.7152 * _kanaal(rgb[1]) + 0.0722 * _kanaal(rgb[2])
+
+
+def contrast(voor, achter, alpha=1.0):
+    a, b = helderheid(voor, achter, alpha), helderheid(achter)
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+
+# (naam, voorgrond, achtergrond, alpha, eis) - 4.5 voor gewone tekst, 3 voor grote tekst, iconen en randen
+PALET_PAREN = [
+    ("witte tekst op zwart", PALET["white"], PALET["black"], 1.0, 4.5),
+    ("witte bijtekst 72% op zwart", PALET["white"], PALET["black"], 0.72, 4.5),
+    ("zwarte tekst op blauw", PALET["black"], PALET["blue"], 1.0, 4.5),
+    ("zwarte bijtekst 75% op blauw", PALET["black"], PALET["blue"], 0.75, 4.5),
+    ("witte tekst op rode knop", PALET["white"], PALET["red"], 1.0, 4.5),
+    ("witte tekst op rode knop (hover)", PALET["white"], PALET["red-h"], 1.0, 4.5),
+    ("rode koppen en iconen op zwart", PALET["red"], PALET["black"], 1.0, 3.0),
+    ("rode iconen op blauw", PALET["red"], PALET["blue"], 1.0, 3.0),
+    ("knoprand wit 50% op zwart", PALET["white"], PALET["black"], 0.5, 3.0),
+    ("knoprand zwart 50% op blauw", PALET["black"], PALET["blue"], 0.5, 3.0),
+]
+
+
+def check_palet(css=""):
+    """Elke tokencombinatie die de site gebruikt haalt de WCAG AA-eis, en het oude palet is weg."""
+    for naam, voor, achter, alpha, eis in PALET_PAREN:
+        got = contrast(voor, achter, alpha)
+        assert got >= eis, f"contrast {naam}: {got:.2f} < {eis}"
+    for kleur in OUD_PALET:
+        assert kleur not in css.lower(), f"oude kleur {kleur} staat nog in de css"
+
+
 # ---------------------------------------------------------------- build
 
 def prepare():
@@ -1821,6 +1877,7 @@ def prepare():
     global CSS, ICONS, VER
     CSS_SRC = (ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")
     CSS = " ".join(l.strip() for l in CSS_SRC.splitlines() if l.strip() and not l.strip().startswith("/*"))
+    check_palet(CSS)
     bron = b"".join((ROOT / f).read_bytes() for f in ["css/site.css", "js/site.js", "js/popup.js", "js/calc.js"])
     VER = hashlib.md5(bron).hexdigest()[:8]
     ICONS = {f.stem: f.read_text(encoding="utf-8").strip().replace("<svg ", '<svg aria-hidden="true" focusable="false" ')
@@ -1838,6 +1895,9 @@ LEGAL = ("privacy", "cookies", "algemene-voorwaarden", "disclaimer")
 
 def check(slug, html, outdir, slugs):
     assert not re.search("[—–]", html), f"{slug}: em/en dash in output"
+    laag = html.lower()
+    for kleur in OUD_PALET:
+        assert kleur not in laag, f"{slug}: oude kleur {kleur} staat nog in de pagina"
     if slug in LEGAL:
         assert f"Laatst bijgewerkt: {LEGAL_DATUM}" in html, f"{slug}: geen datum 'laatst bijgewerkt'"
         koppen = re.findall(r'<h2 id="([a-z0-9-]+)">', html)
