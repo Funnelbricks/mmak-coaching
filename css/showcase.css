@@ -94,3 +94,7 @@ section.meet .wrap{grid-template-columns:1fr;gap:10px}section.meet .wrap>div{pad
 }
 @media(hover:hover) and (pointer:fine){.showcase .row a{cursor:none}.showcase:has(.row:hover) .grip{display:grid}}
 }
+/* Kuiltje bovenaan de footer: gespiegelde .dip onder aan <main> (de footer schuift eronder vandaan, z-index -1) */
+body>main{position:relative}
+body>main::after{content:"";position:absolute;top:calc(100% - 28.5px);left:50%;translate:-50%;width:210px;height:50px;background:white;pointer-events:none;clip-path:polygon(0 57%,12% 59%,18% 64%,27% 88%,32% 97%,37% 100%,63% 100%,68% 97%,73% 88%,82% 64%,88% 59%,100% 57%,100% 0,0 0)}
+@media (max-width:700px){body>main::after{width:150px;height:40px;top:calc(100% - 22.8px)}}
