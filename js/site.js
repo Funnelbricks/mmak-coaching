@@ -479,4 +479,30 @@
     window.addEventListener('resize', sync);
     sync();
   });
+  /* ---------- reviews: auto-sliding row on mobile (CSS makes it a scroll-snap row <=1020px) ---------- */
+  document.querySelectorAll('.revs').forEach(function (row) {
+    var cards = row.children, mq = window.matchMedia('(max-width:1020px)');
+    var dots = document.createElement('div'); dots.className = 'rev-dots';
+    [].forEach.call(cards, function (c, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Review ' + (i + 1));
+      b.addEventListener('click', function () { go(i); hold(); }); dots.appendChild(b);
+    });
+    row.after(dots);
+    var cur = 0, timer = null, paused = false, inView = false;
+    function go(i) { cur = (i + cards.length) % cards.length; row.scrollTo({ left: cards[cur].offsetLeft - row.firstElementChild.offsetLeft, behavior: 'smooth' }); }
+    function mark() {
+      var x = row.scrollLeft, best = 0;
+      [].forEach.call(cards, function (c, i) { if (Math.abs(c.offsetLeft - cards[0].offsetLeft - x) < Math.abs(cards[best].offsetLeft - cards[0].offsetLeft - x)) best = i; });
+      cur = best; [].forEach.call(dots.children, function (d, i) { d.setAttribute('aria-current', i === best ? 'true' : 'false'); });
+    }
+    function tick() { if (!paused && inView && mq.matches && !document.hidden) go(cur + 1); }
+    function hold() { paused = true; clearTimeout(hold.t); hold.t = setTimeout(function () { paused = false; }, 8000); }
+    row.addEventListener('scroll', function () { requestAnimationFrame(mark); }, { passive: true });
+    row.addEventListener('touchstart', hold, { passive: true });
+    row.addEventListener('pointerdown', hold);
+    mark();
+    if (reduce) return;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }, { threshold: .4 }).observe(row);
+    timer = setInterval(tick, 5000);
+  });
 })();
