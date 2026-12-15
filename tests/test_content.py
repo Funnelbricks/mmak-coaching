@@ -47,8 +47,9 @@ class Reviews(unittest.TestCase):
             kaart = build.review_card(naam, score, tekst)
             self.assertIn(tekst, kaart)
             self.assertIn(naam, kaart)
-            self.assertIn("Google-review", kaart)
-            self.assertEqual(kaart.count("ph-star-fill"), score)
+            self.assertIn('aria-label="Google-review"', kaart)
+            self.assertEqual(kaart.count('class="gs on"'), score)
+            self.assertEqual(kaart.count('class="gs off"'), 5 - score)
 
     def test_badge_noemt_bron(self):
         badge = build.google_badge()

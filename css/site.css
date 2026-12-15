@@ -629,3 +629,33 @@ p:last-child{margin-bottom:0}
   .foot-grid{grid-template-columns:minmax(0,1fr)}
   .foot-bar{justify-content:flex-start}
 }
+
+/* Google-reviews: bewust in Google's eigen look (wit, Roboto/Arial, gele sterren, vierkleurige G) */
+.revs.revs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.grev,.gsum{font-family:Roboto,Arial,ui-sans-serif,system-ui,sans-serif;background:#fff;color:#202124;border:1px solid #dadce0;border-radius:8px;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+.grev{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.grev-head{display:flex;align-items:center;gap:12px}
+.grev-av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1.15rem;font-weight:500}
+.grev-who{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.grev-who b{font-weight:500;font-size:1rem;color:#202124}
+.grev-who span{font-size:.82rem;color:#5f6368}
+.grev-g{margin-left:auto;flex:none;display:flex}
+.grev-g svg{width:22px;height:22px}
+.grev-meta{display:flex;align-items:center;gap:10px;font-size:.86rem;color:#5f6368}
+.grev-stars{display:inline-flex;gap:1px}
+.gs{width:17px;height:17px;display:block}
+.gs.on{fill:#fbbc04}.gs.off{fill:#dadce0}
+.gs-part{position:relative;display:block}
+.gs-part .on{position:absolute;inset:0;clip-path:inset(0 30% 0 0)}
+.grev-txt{margin:0;font-size:.95rem;line-height:1.6;color:#202124}
+.grev-prijs{margin:0;font-size:.88rem;line-height:1.45;color:#3c4043}
+.grev-prijs b{display:block;font-weight:500;color:#202124}
+.gsum{display:flex;align-items:center;gap:16px;padding:16px 22px;text-decoration:none;transition:box-shadow .2s}
+.gsum:hover{box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15)}
+.gsum-g svg{width:38px;height:38px;display:block}
+.gsum-body{display:flex;flex-direction:column;gap:2px}
+.gsum-name{font-size:.95rem;font-weight:500;color:#202124}
+.gsum-top{display:flex;align-items:center;gap:8px}
+.gsum-top b{font-size:1.6rem;font-weight:500;line-height:1;color:#202124}
+.gsum-n{font-size:.8rem;color:#5f6368}
+@media (max-width:1020px){.revs.revs{grid-template-columns:minmax(0,1fr)}.gsum{justify-self:start}}

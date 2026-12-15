@@ -51,10 +51,11 @@ class OudPalet(unittest.TestCase):
 
 class Tokens(unittest.TestCase):
     def test_alleen_de_drie_kleuren_als_hex(self):
-        """Buiten de drie merkkleuren en wit/zwart staat er geen hex meer in de css."""
+        """Buiten de drie merkkleuren, wit/zwart en de vaste Google-reviewkleuren staat er geen hex meer in de css."""
         import re
         gevonden = {m.lower() for m in re.findall(r"#[0-9a-fA-F]{3,8}\b", CSS)}
-        self.assertEqual(gevonden - {"#080808", "#59cbf4", "#fff"}, set())
+        google = {"#fbbc04", "#202124", "#3c4043", "#5f6368", "#dadce0"}  # alleen in de .grev/.gsum-kaarten
+        self.assertEqual(gevonden - {"#080808", "#59cbf4", "#fff"} - google, set())
 
 
 if __name__ == "__main__":

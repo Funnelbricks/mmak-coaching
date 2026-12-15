@@ -389,6 +389,23 @@ REVIEWS = [  # letterlijk zoals ze op Google staan, nooit aanpassen of aanvullen
      "Mitchell heb mijn weer laten zien dat ik ondanks mijn medicijnen toch kan afvallen. Hij geeft een goede begeleiding"),
 ]
 
+# Profielregel en prijsbeoordeling zoals Google ze toont (stand 14-12-2026). Google zegt "x weken geleden";
+# een statische site veroudert, dus de maand waarin de review geplaatst is.
+REVIEW_META = {  # naam: (avatarkleur, profielregel, maand, prijsbeoordeling)
+    "Joas": ("#e8710a", "2 reviews", "december 2026", ""),
+    "Sylvia Weyling": ("#0097a7", "Local Guide · 14 reviews · 8 foto's", "november 2026", "Goede prijs"),
+    "Beppie Jansen": ("#8e24aa", "1 review · 1 foto", "november 2026", "Goede prijs"),
+}
+
+# Het officiële vierkleurige Google-'G'-logo en een ster in Google-stijl.
+G_LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+          '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
+          '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
+          '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
+          '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>')
+G_STAR = ('<svg class="gs {}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+          '<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>')
+
 FAQ = [
     ("Kan ik starten als beginner?",
      "Ja, beginners zijn welkom. We beginnen bij wie je nu bent. Je schema past bij je ervaring en bij de dagen die je "
@@ -407,17 +424,26 @@ FAQ = [
 # ---------------------------------------------------------------- components
 
 def review_card(name, score, text):
-    return (f'<article class="rev" data-rv>{stars(score)}<p class="rev-txt">{text}</p>'
-            f'<div class="rev-who"><span class="rev-ini" aria-hidden="true">{name[0]}</span>'
-            f'<span class="rev-name"><b>{name}</b><span>Google-review</span></span></div></article>')
+    """Ziet eruit als een review op Google zelf: avatar, profielregel, G-logo, gele sterren, datum."""
+    kleur, profiel, wanneer, prijs = REVIEW_META[name]
+    sterren = "".join(G_STAR.format("on" if i < score else "off") for i in range(5))
+    prijs_html = f'<p class="grev-prijs"><b>Prijsbeoordeling</b>{prijs}</p>' if prijs else ""
+    return (f'<article class="grev" data-rv><header class="grev-head">'
+            f'<span class="grev-av" style="background:{kleur}" aria-hidden="true">{name[0]}</span>'
+            f'<span class="grev-who"><b>{name}</b><span>{profiel}</span></span>'
+            f'<span class="grev-g" role="img" aria-label="Google-review">{G_LOGO}</span></header>'
+            f'<div class="grev-meta"><span class="grev-stars" role="img" aria-label="{score} van de 5 sterren">{sterren}</span>'
+            f'<span class="grev-date">{wanneer}</span></div>'
+            f'<p class="grev-txt">{text}</p>{prijs_html}</article>')
 
 
 def google_badge():
-    half = icon("star-fill") * 4 + icon("star-half-fill")
-    return (f'<div class="gbadge" data-rv>{icon("google-logo-fill")}<div>'
-            f'<span class="gbadge-top"><span class="gbadge-n">4,7</span>'
-            f'<span class="stars" role="img" aria-label="4,7 van de 5 sterren">{half}</span></span>'
-            f'<p>Gemiddeld op Google, uit 3 reviews</p></div></div>')
+    sterren = G_STAR.format("on") * 4 + f'<span class="gs-part">{G_STAR.format("off")}{G_STAR.format("on")}</span>'
+    return (f'<a class="gsum" data-rv href="{REVIEW_URL}" target="_blank" rel="noopener">'
+            f'<span class="gsum-g">{G_LOGO}</span><span class="gsum-body">'
+            f'<span class="gsum-name">Google-reviews</span>'
+            f'<span class="gsum-top"><b>4,7</b><span class="grev-stars" role="img" aria-label="4,7 van de 5 sterren">{sterren}</span></span>'
+            f'<span class="gsum-n">Gemiddeld op Google, uit 3 reviews</span></span></a>')
 
 
 def video_card(v, vertical=False):
