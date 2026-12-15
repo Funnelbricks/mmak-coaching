@@ -517,16 +517,26 @@ PRIV_NOOT = ('<p class="priv-noot">Door contact op te nemen ga je akkoord met de
              '<a href="privacy.html">privacyverklaring</a>.</p>')
 
 
+BOOK_STAPPEN = [
+    ("Stuur een bericht", "Via WhatsApp, met een paar woorden over waar je nu staat."),
+    ("We bespreken je doel", "Wat je wilt bereiken, je ervaring en hoeveel dagen je kunt trainen."),
+    ("Jij beslist", "Past coaching bij je, dan start je. Zo niet, dan hoor je dat gewoon."),
+]
+
+
 def booking_box():
     """Rule 1: no Calendly link yet -> a clean WhatsApp card, never a broken iframe."""
-    head = ('<div class="book-h"><span><b>Plan je kennismaking</b>'
-            '<small>Je doel bespreken en kijken of coaching past</small></span></div>')
+    head = (f'<div class="book-h"><img class="book-av" src="img/site-mitchell-portret-800.webp" alt="" width="56" height="56">'
+            '<span><b>Plan je kennismaking</b><small>Met Mitchell Mak, online coach</small></span></div>')
     if not CAL:
-        return (f'<div class="book" id="plannen">{head}'
-                f'<div class="book-body"><p class="book-lead">Plan je kennismaking via WhatsApp. Stuur me een bericht, '
-                f'dan bespreken we je doel en kijken we samen of coaching bij je past.</p>'
-                f'{btn("Kennismaken via WhatsApp", WA, "btn-red", "whatsapp-logo", ext=True)}'
-                f'<p class="book-note">Liever bellen? {TEL_TXT}</p>{PRIV_NOOT}</div></div>')
+        stappen = "".join(f'<li><span class="book-i">{i}</span><span><b>{t}</b>{d}</span></li>'
+                          for i, (t, d) in enumerate(BOOK_STAPPEN, 1))
+        return (f'<div class="book" id="plannen">{head}<div class="book-body">'
+                f'<ol class="book-steps">{stappen}</ol>'
+                f'{btn("Kennismaken via WhatsApp", WA, "btn-red book-cta", "whatsapp-logo", ext=True)}'
+                f'<div class="book-or"><span>of</span></div>'
+                f'<a class="book-alt" href="tel:{TEL}">{icon("phone")}<span><b>Liever bellen?</b>{TEL_TXT}</span>{icon("arrow-up-right")}</a>'
+                f'{PRIV_NOOT}</div></div>')
     return (f'<div class="book" id="plannen">{head}'
             f'<div class="calendly-inline-widget" data-url="{CAL}?hide_gdpr_banner=1" style="min-width:280px;height:680px"></div>'
             f'<script src="https://assets.calendly.com/assets/external/widget.js" async></script></div>')

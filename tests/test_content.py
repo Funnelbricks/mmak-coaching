@@ -71,7 +71,7 @@ class Boeking(unittest.TestCase):
         build.CAL = ""
         box = build.booking_box()
         self.assertIn(build.WA, box)
-        self.assertIn("Plan je kennismaking via WhatsApp", box)
+        self.assertIn("Kennismaken via WhatsApp", box)
         self.assertNotIn("calendly", box.lower())
         self.assertNotIn("<iframe", box)
         self.assertNotIn("in te vullen", box)

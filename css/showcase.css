@@ -55,9 +55,9 @@ h1,h2,.h2,.giant{font-family:var(--display);font-weight:400;line-height:1.08;let
 .showcase .row svg{width:21px;height:21px}
 .showcase .row.dragging{scroll-snap-type:none}
 .grip{display:none;pointer-events:none;position:fixed;left:0;top:0;z-index:5;place-items:center;border-radius:50%;width:102px;height:102px;background:var(--blue);color:var(--black);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.meet{background:white;padding-top:var(--sp)}.meet .wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.meet .wrap>*{border-radius:var(--rad);background:var(--black)}.meet .wrap>div{padding:7vw 4vw;display:grid;justify-items:center;align-content:center;text-align:center}
-.meet p{max-width:32ch;margin:1.6em auto 2em}.meet img{width:100%;height:100%;max-height:46vw;object-fit:cover;object-position:50% 28%;filter:grayscale(1)}
+section.meet{background:white;padding-top:var(--sp)}section.meet .wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section.meet .wrap>*{border-radius:var(--rad);background:var(--black)}section.meet .wrap>div{padding:7vw 4vw;display:grid;justify-items:center;align-content:center;text-align:center}
+section.meet p{max-width:32ch;margin:1.6em auto 2em}section.meet img{width:100%;height:100%;max-height:46vw;object-fit:cover;object-position:50% 28%;filter:grayscale(1)}
 .site-foot{margin:0;border-radius:0;box-shadow:none}.giant{font-size:14.2vw;white-space:nowrap;text-align:center;text-transform:uppercase;padding-bottom:3vw;letter-spacing:-.035em}
 .calc-band,.panel,.res{border-radius:var(--rad)}.calc-pill{border-radius:16px}
 .app-list button{color:inherit;text-align:left;background:none;border:0;font:inherit;cursor:pointer;padding:0}
@@ -73,7 +73,7 @@ h1,h2,.h2,.giant{font-family:var(--display);font-weight:400;line-height:1.08;let
 .kick>*{height:48px}.kick i{width:48px}.kick span{font-size:15px;padding-inline:20px}
 .stage-proof{gap:6px}.stage-proof a{border-radius:15px;font-size:10px;padding:11px 9px;gap:8px;flex:auto;justify-content:space-evenly;min-height:66px}.stage-proof b,.stage-proof a+a b{font-size:16px;margin:0 0 2px}.stage-proof a+a b{font-size:13px}.stage-proof span+span{padding-left:8px}.stage-proof a+a i{display:none}.stage-proof svg{width:13px;height:13px}
 .showcase .row{padding-inline:var(--pad);scroll-padding-inline:var(--pad)}.showcase .row>*{flex-basis:74vw}.showcase .row-head{margin-bottom:26px}.showcase .row-more{margin-bottom:21px}
-.meet .wrap{grid-template-columns:1fr;gap:10px}.meet .wrap>div{padding:48px 22px}.meet img{max-height:85vw}
+section.meet .wrap{grid-template-columns:1fr;gap:10px}section.meet .wrap>div{padding:48px 22px}section.meet img{max-height:85vw}
 .foot-bar nav{flex-wrap:wrap}.phead h1{font-size:clamp(34px,9vw,60px)}
 }
 @media(max-width:370px){.nav-r .btn{display:none}.stage-proof a{font-size:9px;padding:8px 6px}.stage-proof a+a b{font-size:11px}}
@@ -89,7 +89,7 @@ h1,h2,.h2,.giant{font-family:var(--display);font-weight:400;line-height:1.08;let
 .showcase .row a:hover img{transform:scale(1.07)}.phone{transition:translate .4s var(--ease)}.phones .selected{translate:0 -8px}
 @supports(animation-timeline:view()){
 .stage-art{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
-.showcase .row a,.meet img,main .sec h2{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
+.showcase .row a,section.meet img,main .sec h2{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
 .site-foot{animation:emerge linear both;animation-timeline:view();animation-range:entry 0% entry 100%;position:relative;z-index:-1}body{isolation:isolate}
 }
 @media(hover:hover) and (pointer:fine){.showcase .row a{cursor:none}.showcase:has(.row:hover) .grip{display:grid}}
