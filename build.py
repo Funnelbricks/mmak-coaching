@@ -1878,7 +1878,7 @@ def prepare():
     CSS_SRC = (ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")
     CSS = " ".join(l.strip() for l in CSS_SRC.splitlines() if l.strip() and not l.strip().startswith("/*"))
     check_palet(CSS)
-    bron = b"".join((ROOT / f).read_bytes() for f in ["css/site.css", "js/site.js", "js/popup.js", "js/calc.js"])
+    bron = b"".join((ROOT / f).read_bytes().replace(b"\r\n", b"\n") for f in ["css/site.css", "js/site.js", "js/popup.js", "js/calc.js"])  # same hash on Windows (CRLF) and the Linux Action
     VER = hashlib.md5(bron).hexdigest()[:8]
     ICONS = {f.stem: f.read_text(encoding="utf-8").strip().replace("<svg ", '<svg aria-hidden="true" focusable="false" ')
              for f in (ROOT / "icons").glob("*.svg")}
@@ -1923,9 +1923,8 @@ def build():
         check(slug, html, dest.parent, P)
         dest.write_text(html, encoding="utf-8")
 
-    today = __import__("datetime").date.today().isoformat()
-    nl = chr(10)
-    urls = "".join(f"<url><loc>{BASE if s == 'index' else BASE + s + '.html'}</loc><lastmod>{today}</lastmod></url>{nl}" for s in P)
+    nl = chr(10)  # no <lastmod>: a daily date would make the YouTube Action commit every day
+    urls = "".join(f"<url><loc>{BASE if s == 'index' else BASE + s + '.html'}</loc></url>{nl}" for s in P)
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>{nl}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{nl}{urls}</urlset>{nl}', encoding="utf-8")
     (ROOT / "robots.txt").write_text(nl.join(
