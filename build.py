@@ -213,6 +213,7 @@ def foot_html():
 <a href="tel:{TEL}">Bellen {TEL_TXT}</a><a href="{IG_URL}" target="_blank" rel="noopener">Instagram @mitchellmakk</a>
 <a href="{REVIEW_URL}" target="_blank" rel="noopener">Schrijf een Google-review</a><span>Personal training in Den Haag op aanvraag</span></div>
 </div>
+<div class="wrap giant" aria-hidden="true" data-rv>MMAK Coaching</div>
 <div class="wrap foot-bar"><span>&copy; {YEAR} {SITE}{kvk}</span>
 <nav aria-label="Juridisch"><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a>
 <a href="algemene-voorwaarden.html">Voorwaarden</a><a href="disclaimer.html">Disclaimer</a>
@@ -309,12 +310,12 @@ def page(slug, title, desc, body, prefix=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">{robots}
-<meta name="color-scheme" content="only light"><meta name="theme-color" content="#0b090a">
+<meta name="color-scheme" content="only light"><meta name="theme-color" content="#080808">
 <meta property="og:type" content="website"><meta property="og:site_name" content="{SITE}"><meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <style>{CSS}</style>{ld_script(slug, title, desc)}
 <script>document.documentElement.classList.add('js')</script></head><body>
 <span id="sentinel" aria-hidden="true"></span>
@@ -327,34 +328,49 @@ def page(slug, title, desc, body, prefix=""):
     if prefix:
         html = re.sub(r'\b(href|src)="(?!https?:|mailto:|tel:|data:|#|/)', rf'\1="{prefix}', html)
         html = re.sub(r'srcset="([^"]+)"', lambda m: 'srcset="' + re.sub(r'(^|,\s*)(?!https?:)', rf'\g<1>{prefix}', m[1]) + '"', html)
-        html = html.replace("url(fonts/", f"url({prefix}fonts/")
+        html = re.sub(r"url\((fonts|img)/", rf"url({prefix}\1/", html)
     return html
 
 
 # ---------------------------------------------------------------- content
 
-HERO_LEAD = ("Wil je sterker worden, je gewicht veranderen of met meer vertrouwen de gym in? Met persoonlijke "
-             "begeleiding bij training en voeding help ik je beter in je vel te zitten. We beginnen bij wie je nu bent.")
+HERO = f"""<section class="stage" data-dark>
+<div class="stage-art">{img('', 'Mitchell Mak op het podium van WNBF Nederland', lazy=False, src='img/mitchell-stage.webp')}</div>
+<div class="wrap stage-copy">
+<p>Online coaching met Mitchell Mak</p>
+<h1><span><b>Sterker.</b></span> <span><b>Op jouw manier.</b></span></h1>
+<a class="kick" href="kennismaken.html"><span>Kennismaken</span>{icon('arrow-up-right')}</a>
+</div>
+<div class="wrap stage-proof">
+<a href="resultaten.html"><span><b>4,7 {icon('star-fill')}</b>3 Google-reviews</span><span><b>~30 kg</b>Zelf afgevallen</span></a>
+<a href="mijn-verhaal.html">{icon('medal')}<span><b>WNBF Nederland</b>Mijn podiumdebuut</span></a>
+</div></section>"""
 
-STATS = [
-    ("4,7", "star-fill", "Gemiddeld op Google, uit 3 reviews"),
-    ("~30 kg", "", "Afgevallen sinds ik meer dan 100 kilo woog"),
-    ("Podium", "medal", "WNBF Nederland, oktober 2026"),
-    ("Everfit", "device-mobile", "Training, voeding en check-ins in een app"),
-]
 
-HERO = f"""<section class="hero" data-dark><div class="wrap hero-in">
-<div class="hero-txt"><p class="eyebrow">Online coaching met Mitchell Mak</p>
-<h1>Sterker worden. <em>Op jouw manier.</em></h1>
-<p class="lead">{HERO_LEAD}</p>
-<div class="acts">{btn("Kennismaken", "kennismaken.html", "btn-red", "arrow-up-right")}{btn("Mijn verhaal", "mijn-verhaal.html", "btn-line", "arrow-right")}</div></div>
-<div class="hero-art" data-rv>
-<figure class="hero-portrait">{img("zee-portret-1", "Mitchell Mak aan zee", lazy=False, sizes="(max-width:1020px) 86vw, 44vw", pos="50% 24%")}</figure>
-<p class="hero-tag">{icon('medal')} WNBF 2026</p>
-<div class="hero-vid"><video data-loop src="video/hoodie-loop.mp4" poster="video/hoodie-loop.webp" muted loop playsinline preload="none" width="270" height="480" aria-label="Mitchell in de gym"></video></div>
-</div></div>
-<div class="wrap stats">{"".join(f'<div data-rv style="--d:{i * .06}s"><span class="stat-n">{n}{icon(ic) if ic else ""}</span><p>{t}</p></div>' for i, (n, ic, t) in enumerate(STATS))}</div>
-</section>"""
+def showcase():
+    links = [
+        ('coaching', 'Training', 'Je persoonlijke schema', 'podium-dubbele-biceps'),
+        ('mijn-verhaal', 'Mijn verhaal', 'Van 100+ kilo naar het podium', 'zee-portret-1'),
+        ('resultaten', 'Resultaten', 'Ervaringen van klanten', 'medaille-met-coach'),
+        ('calculator', 'Voeding', 'Bereken je calorieën en eiwit', 'hoodie-drink'),
+        ('videos', 'In de gym', 'Bekijk mijn trainingen', 'backstage-pump'),
+        ('kennismaken', 'Kennismaken', 'Bespreek je doel', 'site-mitchell-zonsondergang'),
+    ]
+    cards = []
+    for slug, title, caption, photo in links:
+        src = f'video/{photo}.webp' if photo in ('hoodie-drink', 'backstage-pump') else None
+        cards.append(f'<a href="{slug}.html" draggable="false">{img(photo, "", sizes="(max-width:700px) 74vw, 25vw", src=src)}'
+                     f'{icon("arrow-up-right")}<span><b>{title}</b>{caption}</span></a>')
+    head = row_head('', 'Jouw coaching', 'Een trainingsschema, voeding en persoonlijke check-ins. Samen kiezen we wat bij jouw week past.')
+    return f"""<section class="showcase sec-blue" id="jouw-coaching">
+<a class="dip" href="#jouw-coaching" aria-label="Bekijk de coaching">{icon('arrow-down')}</a>
+{row(cards, 'Ontdek MMAK Coaching', head)}<span class="grip" aria-hidden="true">Sleep</span></section>"""
+
+
+MEET = f"""<section class="meet" data-dark><div class="wrap" data-rv>
+<div><h2>Wat wil jij <em>bereiken?</em></h2><p>Vertel me waar je nu staat. Dan kijken we samen hoe je verder komt.</p>
+<a class="kick" href="kennismaken.html"><span>Kennismaken</span>{icon('arrow-up-right')}</a></div>
+{img('site-mitchell-portret', 'Mitchell Mak', sizes='(max-width:700px) 100vw, 46vw')}</div></section>"""
 
 REVIEWS = [  # letterlijk zoals ze op Google staan, nooit aanpassen of aanvullen
     ("Joas", 5,
@@ -876,8 +892,8 @@ def blog_sec():
 
 
 def home(vids=(), igs=()):
-    return (HERO + STORY + AANPAK_SEC + everfit_sec() + reviews_sec() + videos_sec(vids) + instagram_sec(igs)
-            + blog_sec() + section(faq_block(FAQ)))
+    return (HERO + showcase() + STORY + AANPAK_SEC + everfit_sec() + reviews_sec() + videos_sec(vids) + instagram_sec(igs)
+            + blog_sec() + MEET + section(faq_block(FAQ)))
 
 
 # ---------------------------------------------------------------- mijn verhaal
@@ -1816,7 +1832,7 @@ def pages(vids=(), igs=()):
 
 # ---------------------------------------------------------------- palet
 
-PALET = {"black": "#0b090a", "blue": "#b3e1f2", "red": "#e60023", "red-h": "#c4001e", "white": "#ffffff"}
+PALET = {"black": "#080808", "blue": "#59cbf4", "white": "#ffffff"}
 
 # Resten van het oude goud/creme/bruin-palet. Komt er een terug, dan valt de build om.
 OUD_PALET = ("#faf8f4", "#efe8dc", "#d3c6b5", "#231f1a", "#655b50", "#211e19", "#e5c187", "#8a6a2f",
@@ -1851,10 +1867,9 @@ PALET_PAREN = [
     ("witte bijtekst 72% op zwart", PALET["white"], PALET["black"], 0.72, 4.5),
     ("zwarte tekst op blauw", PALET["black"], PALET["blue"], 1.0, 4.5),
     ("zwarte bijtekst 75% op blauw", PALET["black"], PALET["blue"], 0.75, 4.5),
-    ("witte tekst op rode knop", PALET["white"], PALET["red"], 1.0, 4.5),
-    ("witte tekst op rode knop (hover)", PALET["white"], PALET["red-h"], 1.0, 4.5),
-    ("rode koppen en iconen op zwart", PALET["red"], PALET["black"], 1.0, 3.0),
-    ("rode iconen op blauw", PALET["red"], PALET["blue"], 1.0, 3.0),
+    ("zwarte tekst op blauwe knop", PALET["black"], PALET["blue"], 1.0, 4.5),
+    ("blauwe koppen en iconen op zwart", PALET["blue"], PALET["black"], 1.0, 3.0),
+    ("zwarte tekst op wit", PALET["black"], PALET["white"], 1.0, 4.5),
     ("knoprand wit 50% op zwart", PALET["white"], PALET["black"], 0.5, 3.0),
     ("knoprand zwart 50% op blauw", PALET["black"], PALET["blue"], 0.5, 3.0),
 ]
@@ -1875,7 +1890,8 @@ def prepare():
     """Fill the globals the page shell needs: inlined CSS, inlined icons, version hash."""
     import hashlib
     global CSS, ICONS, VER
-    CSS_SRC = (ROOT / "css/fonts.css").read_text(encoding="utf-8") + (ROOT / "css/site.css").read_text(encoding="utf-8")
+    CSS_SRC = "\n".join((ROOT / "css" / name).read_text(encoding="utf-8")
+                        for name in ("fonts.css", "site.css", "showcase.css", "editorial.css"))
     CSS = " ".join(l.strip() for l in CSS_SRC.splitlines() if l.strip() and not l.strip().startswith("/*"))
     check_palet(CSS)
     bron = b"".join((ROOT / f).read_bytes().replace(b"\r\n", b"\n") for f in ["css/site.css", "js/site.js", "js/popup.js", "js/calc.js"])  # same hash on Windows (CRLF) and the Linux Action

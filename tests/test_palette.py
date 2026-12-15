@@ -14,21 +14,14 @@ PAGINAS = sorted(ROOT.glob("*.html")) + sorted((ROOT / "blog").glob("*.html"))
 class Contrast(unittest.TestCase):
     def test_bekende_waarden(self):
         """IJkpunten, zodat een verschuiving in de formule zelf ook opvalt."""
-        self.assertAlmostEqual(build.contrast("#ffffff", "#0b090a"), 19.85, delta=0.1)
-        self.assertAlmostEqual(build.contrast("#ffffff", "#e60023"), 4.78, delta=0.05)
-        self.assertAlmostEqual(build.contrast("#0b090a", "#b3e1f2"), 14.15, delta=0.1)
+        self.assertAlmostEqual(build.contrast("#ffffff", "#080808"), 20.02, delta=0.1)
+        self.assertAlmostEqual(build.contrast("#080808", "#59cbf4"), 10.75, delta=0.1)
+        self.assertAlmostEqual(build.contrast("#080808", "#ffffff"), 20.02, delta=0.1)
 
     def test_elke_tokencombinatie_haalt_de_eis(self):
         for naam, voor, achter, alpha, eis in build.PALET_PAREN:
             with self.subTest(naam):
                 self.assertGreaterEqual(round(build.contrast(voor, achter, alpha), 2), eis)
-
-    def test_rode_tekst_blijft_groot(self):
-        """Rood haalt 4.5 nergens: daarom alleen grote tekst, iconen en knoppen met witte tekst."""
-        self.assertLess(build.contrast("#e60023", "#0b090a"), 4.5)
-        self.assertLess(build.contrast("#e60023", "#b3e1f2"), 4.5)
-        self.assertGreaterEqual(build.contrast("#e60023", "#b3e1f2"), 3.0)
-
 
 class OudPalet(unittest.TestCase):
     def test_css_is_schoon(self):
@@ -42,10 +35,10 @@ class OudPalet(unittest.TestCase):
                 with self.subTest(pagina=pad.name, kleur=kleur):
                     self.assertNotIn(kleur, tekst)
 
-    def test_theme_color_is_raven_black(self):
+    def test_theme_color_is_black(self):
         for pad in PAGINAS:
             with self.subTest(pagina=pad.name):
-                self.assertIn('<meta name="theme-color" content="#0b090a">',
+                self.assertIn('<meta name="theme-color" content="#080808">',
                               pad.read_text(encoding="utf-8"))
 
     def test_kleur_schema_blijft_only_light(self):
@@ -61,7 +54,7 @@ class Tokens(unittest.TestCase):
         """Buiten de drie merkkleuren en wit/zwart staat er geen hex meer in de css."""
         import re
         gevonden = {m.lower() for m in re.findall(r"#[0-9a-fA-F]{3,8}\b", CSS)}
-        self.assertEqual(gevonden - {"#0b090a", "#b3e1f2", "#e60023", "#c4001e", "#fff"}, set())
+        self.assertEqual(gevonden - {"#080808", "#59cbf4", "#fff"}, set())
 
 
 if __name__ == "__main__":

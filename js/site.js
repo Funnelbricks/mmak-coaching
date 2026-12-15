@@ -387,6 +387,58 @@
   }
 
   /* ---------- horizontal scroll rows ---------- */
+  document.querySelectorAll('.app-in').forEach(function (app) {
+    var phones = app.querySelectorAll('.phone');
+    var buttons = [];
+    app.querySelectorAll('.app-list li > span').forEach(function (label, i) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', 'false');
+      label.replaceWith(button);
+      button.append(label);
+      buttons.push(button);
+      button.addEventListener('click', function () {
+        buttons.forEach(function (item, index) {
+          item.setAttribute('aria-pressed', String(i === index));
+          phones[index].classList.toggle('selected', i === index);
+        });
+        phones[i].scrollIntoView({block:'nearest', inline:'center', behavior:reduce ? 'auto' : 'smooth'});
+      });
+    });
+  });
+
+  var gallery = document.querySelector('.showcase .row');
+  if (gallery) {
+    var grip = document.querySelector('.grip');
+    var start, offset, dragged;
+    gallery.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      start = e.clientX;
+      offset = gallery.scrollLeft;
+      dragged = false;
+    });
+    gallery.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      grip.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px) translate(-50%,-50%) rotate(-12deg)';
+      if (start == null || !(e.buttons & 1)) return;
+      var delta = start - e.clientX;
+      if (!dragged && Math.abs(delta) < 5) return;
+      dragged = true;
+      gallery.setPointerCapture(e.pointerId);
+      gallery.classList.add('dragging');
+      gallery.scrollLeft = offset + delta;
+    });
+    function release() {
+      start = null;
+      gallery.classList.remove('dragging');
+    }
+    gallery.addEventListener('lostpointercapture', release);
+    gallery.addEventListener('pointerup', release);
+    gallery.addEventListener('click', function (e) {
+      if (dragged && e.detail && e.pointerType === 'mouse') e.preventDefault();
+    });
+  }
+
   document.querySelectorAll('[data-row]').forEach(function (wrapEl) {
     var row = wrapEl.querySelector('.row');
     var prev = wrapEl.querySelector('[data-prev]');
@@ -394,7 +446,7 @@
     if (!row || !prev || !next) return;
     var step = function () {
       var first = row.firstElementChild;
-      return first ? first.getBoundingClientRect().width + 18 : row.clientWidth * 0.8;
+      return first ? first.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap) : row.clientWidth * 0.8;
     };
     var sync = function () {
       prev.disabled = row.scrollLeft < 8;
