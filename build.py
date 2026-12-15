@@ -352,13 +352,13 @@ def showcase():
         ('coaching', 'Training', 'Je persoonlijke schema', 'podium-dubbele-biceps'),
         ('mijn-verhaal', 'Mijn verhaal', 'Van 100+ kilo naar het podium', 'zee-portret-1'),
         ('resultaten', 'Resultaten', 'Ervaringen van klanten', 'medaille-met-coach'),
-        ('calculator', 'Voeding', 'Bereken je calorieën en eiwit', 'hoodie-drink'),
+        ('calculator', 'Voeding', 'Bereken je calorieën en eiwit', 'ig-ig-check'),
         ('videos', 'In de gym', 'Bekijk mijn trainingen', 'backstage-pump'),
         ('kennismaken', 'Kennismaken', 'Bespreek je doel', 'site-mitchell-zonsondergang'),
     ]
     cards = []
     for slug, title, caption, photo in links:
-        src = f'video/{photo}.webp' if photo in ('hoodie-drink', 'backstage-pump') else None
+        src = {'backstage-pump': 'video/backstage-pump.webp', 'ig-ig-check': 'img/ig/ig-ig-check.webp'}.get(photo)
         cards.append(f'<a href="{slug}.html" draggable="false">{img(photo, "", sizes="(max-width:700px) 74vw, 25vw", src=src)}'
                      f'{icon("arrow-up-right")}<span><b>{title}</b>{caption}</span></a>')
     head = row_head('', 'Jouw coaching', 'Een trainingsschema, voeding en persoonlijke check-ins. Samen kiezen we wat bij jouw week past.')
