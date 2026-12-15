@@ -484,7 +484,7 @@ def ba_block(cap="Mijn eigen voor en na. Sleep de knop om te vergelijken."):
     return (f'<div class="ba" data-ba style="--p:50%">'
             f'{img("site-transformatie-toen", "Mitchell voor zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}'
             f'<div class="ba-after">{img("site-transformatie-later", "Mitchell na zijn transformatie, spiegelselfie", cls="ba-img", sizes="(max-width:1020px) 100vw, 44vw")}</div>'
-            f'<input class="ba-range" type="range" min="0" max="100" value="50" step="1" aria-label="Vergelijk toen en later">'
+            f'<input class="ba-range" type="range" min="0" max="100" value="50" step="any" aria-label="Vergelijk toen en later">'
             f'<span class="ba-line"></span><span class="ba-knob">{icon("arrows-left-right")}</span>'
             f'<span class="ba-tag l">Toen</span><span class="ba-tag r">Later</span></div>'
             f'<p class="ba-cap">{cap}</p>')

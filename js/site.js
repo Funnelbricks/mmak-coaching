@@ -94,13 +94,30 @@
     vids.forEach(function (v) { vio.observe(v); });
   }
 
-  /* ---------- before / after slider ---------- */
+  /* ---------- before / after slider: pointer drag anywhere, knob glides after the finger (lerp) ---------- */
   document.querySelectorAll('[data-ba]').forEach(function (ba) {
     var range = ba.querySelector('.ba-range');
     if (!range) return;
-    var set = function () { ba.style.setProperty('--p', range.value + '%'); };
-    range.addEventListener('input', set);
-    set();
+    var cur = 50, target = 50, raf = 0, drag = false;
+    var paint = function () { ba.style.setProperty('--p', cur.toFixed(2) + '%'); range.value = cur; };
+    var loop = function () {
+      cur += (target - cur) * (reduce ? 1 : .22);
+      if (Math.abs(target - cur) < .05) cur = target;
+      paint();
+      raf = cur === target ? 0 : requestAnimationFrame(loop);
+    };
+    var aim = function (v) { target = Math.max(0, Math.min(100, v)); if (!raf) raf = requestAnimationFrame(loop); };
+    var at = function (e) { var r = ba.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+    ba.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      drag = true; ba.setPointerCapture(e.pointerId); ba.classList.add('is-drag'); aim(at(e));
+    });
+    ba.addEventListener('pointermove', function (e) { if (drag) aim(at(e)); });
+    var end = function () { drag = false; ba.classList.remove('is-drag'); };
+    ba.addEventListener('pointerup', end);
+    ba.addEventListener('pointercancel', end);
+    range.addEventListener('input', function () { aim(+range.value); }); // keyboard
+    paint();
   });
 
   /* ---------- cookietoestemming ---------- */
