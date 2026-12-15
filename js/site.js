@@ -3,6 +3,27 @@
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- hero arrow: slow, soft glide into the site (native smooth scroll is too quick) ---------- */
+  var dip = document.querySelector('a.dip');
+  if (dip) dip.addEventListener('click', function (e) {
+    var to = document.querySelector(dip.getAttribute('href'));
+    if (!to || reduce) return;
+    e.preventDefault();
+    var from = window.scrollY;
+    var dist = to.getBoundingClientRect().top - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0);
+    var dur = 1600, t0 = null;
+    var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var stop = function () { t0 = -1; };
+    window.addEventListener('wheel', stop, { once: true, passive: true });
+    window.addEventListener('touchstart', stop, { once: true, passive: true });
+    requestAnimationFrame(function step(now) {
+      if (t0 === -1) return;
+      if (t0 === null) t0 = now;
+      var p = Math.min((now - t0) / dur, 1);
+      window.scrollTo(0, from + dist * ease(p));
+      if (p < 1) requestAnimationFrame(step);
+    });
+  });
   /* ---------- nav: transparent at top, blurred bar after scroll, hide on scroll down ---------- */
   var nav = document.querySelector('.nav');
   var menu = document.getElementById('menu');
