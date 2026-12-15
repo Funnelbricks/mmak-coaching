@@ -32,23 +32,7 @@
 .sec-blue .cards3 .card p { color: rgba(255,255,255,.82); }
 .sec-blue .cards3 .card .ic { background: var(--blue); color: var(--black); }
 
-/* Everfit */
-.app-in { grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr); gap: clamp(36px, 8vw, 132px); }
-.app-in .h2 { color: var(--white) !important; }
-.app-in .eyebrow, .app-in .lead, .app-in .app-list li, .app-in .app-list b { color: var(--white); }
-.app-in .eyebrow::before { background: var(--blue); }
-.app-list li { border-color: rgba(255,255,255,.18); }
-.app-list li:last-child { border-color: rgba(255,255,255,.18); }
-.app-list .ph, .phone-row em, .phone-note svg { color: var(--blue); }
-.phones { gap: clamp(10px, 2vw, 26px); }
-.phone { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.06); }
-.phone:nth-child(2) { transform: translateY(-30px) rotate(1deg); }
-.phone-s { background: var(--white); color: var(--black); }
-.phone-top, .phone-row { border-color: rgba(8,8,8,.14); color: rgba(8,8,8,.7); }
-.phone-top b, .phone-row b, .phone-row em { color: var(--black); }
-.phone-bars i { background: rgba(89,203,244,.45); }
-.phone-bars i:last-child { background: var(--blue); }
-.phone-note { color: rgba(8,8,8,.65); }
+
 
 /* Reviews */
 .revs { gap: clamp(14px, 2vw, 28px); }
@@ -91,17 +75,11 @@
 .faq-i > p { padding: 0 clamp(18px, 2.2vw, 32px) clamp(18px, 1.8vw, 26px); color: rgba(8,8,8,.7); }
 
 @media (max-width: 1020px) {
-  .story, .app-in, .faq { grid-template-columns: minmax(0,1fr); gap: 42px; }
+  .story, .faq { grid-template-columns: minmax(0,1fr); gap: 42px; }
   .story .ba { margin: 0 auto; transform: none; }
   .story .ba::before { inset: 8px -8px -8px 8px; }
   .sec-blue .cards3 { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(340px, 80vw)); }
-  .phones { gap: 8px; padding-block: 22px; }
-  .phone:nth-child(2) { transform: translateY(-14px); }
-  .phone { padding: 5px; border-radius: 14px; }
-  .phone-s { padding: 10px 8px; border-radius: 10px; min-height: 235px; }
-  .phone-row { display: block; font-size: .72rem; }
-  .phone-row em { display: block; margin-top: 3px; }
-  .phone-note { font-size: .68rem; }
+
   .rev-top { grid-template-columns: 1fr; align-items: start; }
   .gbadge { width: fit-content; }
   .revs { grid-template-columns: 1fr; }
@@ -118,5 +96,4 @@
 }
 .rev,.gbadge,.faq-side{--fg:var(--black);--fg-mut:rgba(8,8,8,.75);--edge:rgba(8,8,8,.5);--bg:white}
 .faq-side .btn-red,.btn-red:hover{background:var(--black);color:white;box-shadow:inset 0 0 0 1px var(--blue)}
-.app-in>*,.story>*,.faq>*{min-width:0}
-@media (min-width:1021px) and (max-width:1300px){.app-in{grid-template-columns:1fr}.phones{margin-top:42px}}
+.story>*,.faq>*{min-width:0}

@@ -844,43 +844,63 @@ de vragen waar we samen mee aan de slag gaan.</p></div>
 <div class="cards3">{"".join(f'<article class="card" data-rv style="--d:{i * .08}s"><span class="n">0{i + 1}</span><span class="ic">{icon(ic)}</span><h3>{t}</h3><p>{d}</p></article>' for i, (ic, t, d) in enumerate(AANPAK))}</div>
 <p class="acts" data-rv>{btn("Zo werkt de coaching", "coaching.html", "btn-line", "arrow-right")}</p>""", "sec sec-blue")
 
-PHONES = f"""<div class="phones" data-rv>
-<div class="phone"><div class="phone-s">
-<div class="phone-top"><b>Je trainingen</b><span></span></div>
-<div class="phone-row"><span><b>Bankdrukken</b>Borst</span><em>3 x 8</em></div>
-<div class="phone-row"><span><b>Lat pulldown</b>Rug</span><em>3 x 10</em></div>
-<div class="phone-row"><span><b>Beenpers</b>Benen</span><em>3 x 12</em></div>
-<div class="phone-row"><span><b>Biceps curl</b>Armen</span><em>3 x 12</em></div>
-<p class="phone-note">{icon('check')} Je gewichten log je per set</p></div></div>
-<div class="phone"><div class="phone-s">
-<div class="phone-top"><b>Je voeding</b><span></span></div>
-<div class="phone-row"><span><b>Eiwit</b>Bij elke maaltijd</span><em>{icon('check')}</em></div>
-<div class="phone-row"><span><b>Wat je graag eet</b>Blijft erin</span><em>{icon('check')}</em></div>
-<div class="phone-row"><span><b>Drukke dag</b>Kortere variant</span><em>{icon('check')}</em></div>
-<p class="phone-note">{icon('check')} MyFitnessPal koppel je eraan</p></div></div>
-<div class="phone"><div class="phone-s">
-<div class="phone-top"><b>Je voortgang</b><span></span></div>
-<div class="phone-row"><span><b>Check-in</b>Deze week</span><em>{icon('trend-up')}</em></div>
-<div class="phone-bars" aria-hidden="true"><i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:66%"></i><i style="--h:58%"></i><i style="--h:80%"></i></div>
-<p class="phone-note">{icon('check')} Terugkijken op eerdere check-ins</p></div></div>
-</div>"""
-
-EVERFIT_LEAD = ("Open Everfit voor je volgende training, houd je voortgang bij en kijk terug op je check-ins. Zo weet "
-                "je ook tussen onze gesprekken door precies waar je aan werkt.")
+EVERFIT = [
+    ("Training", "barbell", "Wat train je vandaag?",
+     "Open je schema in de gym. Per oefening zie je het aantal sets en herhalingen. Vul je gewicht in, dan weet je de volgende keer precies waar je bent gebleven.",
+     "Bovenlichaam", "Maandag", [("Bankdrukken", "3 × 8"), ("Lat pulldown", "3 × 10"), ("Biceps curl", "3 × 12")],
+     "Lukt de laatste set nog niet? Dan houden we hetzelfde gewicht aan."),
+    ("Voeding", "fork-knife", "Wat eet je op een drukke dag?",
+     "Ik maak je voedingsplan rond wat je graag eet. Werk je tot laat, dan bedenken we samen een snelle maaltijd. Je kunt MyFitnessPal aan Everfit koppelen.",
+     "Mijn maaltijden", "Woensdag", [("Ontbijt", "Kwark met fruit"), ("Lunch", "Wrap met kip"), ("Na je dienst", "Omelet met brood")],
+     "Leg de wraps vanavond al klaar. Dan kun je ze morgen zo meenemen."),
+    ("Voortgang", "trend-up", "Word je sterker?",
+     "Vergelijk je trainingen over meerdere weken. Eén herhaling extra met hetzelfde gewicht telt ook. Ik kijk met je mee en bepaal samen met jou wanneer het zwaarder kan.",
+     "Bankdrukken", "Laatste set bij 40 kg", [("Week 1", "6 reps"), ("Week 2", "7 reps"), ("Week 3", "8 reps")],
+     "Je haalt nu alle acht herhalingen. Hoe voelde de laatste?"),
+    ("Check-in", "chat-circle-dots", "Past je schema nog?",
+     "Bij je check-in vertel je wat lukte en waar je vastliep. Heb je volgende week minder tijd? Dan pas ik je schema aan en zie je in Everfit wat er verandert.",
+     "Mijn check-in", "Zondag", [("Trainingen", "2 van 3"), ("Herstel", "Goed"), ("Volgende week", "2 avonden vrij")],
+     "Ik verdeel je oefeningen over twee dagen. Dinsdag en vrijdag train je je hele lichaam."),
+]
 
 
-def everfit_sec(lead=EVERFIT_LEAD):
-    return section(f"""<div class="app-in">
-<div data-rv><p class="eyebrow">De coachingsapp</p>
-<h2 class="h2">Alles in <em>één app.</em></h2>
-<p class="lead">{lead}</p>
-<ul class="app-list">
-<li>{icon('barbell')}<span><b>Je trainingen.</b> Bekijk je oefeningen en houd per training je sets, herhalingen en gewichten bij.</span></li>
-<li>{icon('fork-knife')}<span><b>Je voeding.</b> Je voedingsafspraken staan op een plek. MyFitnessPal kun je aan Everfit koppelen.</span></li>
-<li>{icon('trend-up')}<span><b>Je voortgang.</b> Zie wat er verandert en kijk terug op wat we in eerdere check-ins bespraken.</span></li>
-</ul></div>
-<div>{PHONES}<p class="illu">Illustratie van de app, voorbeeldoefeningen</p></div>
-</div>""", "sec sec-dark")
+def everfit_sec(coaching=False):
+    controls, screens = [], []
+    for i, (name, ic, title, copy, heading, day, rows, tip) in enumerate(EVERFIT):
+        controls.append(f'<label><input type="radio" name="ef-view"{" checked" if not i else ""}>'
+                        f'<span>{icon(ic)}{name}</span></label>')
+        items = "".join(f'<div><span>{key}</span><b>{value}</b></div>' for key, value in rows)
+        art = ('<svg class="ef-plot" viewBox="0 0 240 80" aria-hidden="true">'
+               '<path d="M8 70 L120 42 L232 10" fill="none" stroke="currentColor" stroke-width="4"/>'
+               '<circle cx="8" cy="70" r="6"/><circle cx="120" cy="42" r="6"/><circle cx="232" cy="10" r="6"/></svg>'
+               if i == 2 else icon(ic))
+        screens.append(f'<div class="ef-slide"><div class="ef-info"><h3>{title}</h3><p>{copy}</p></div>'
+                       f'<div class="ef-device"><div class="ef-top">Everfit <small>{name}</small></div>'
+                       f'<div class="ef-cover">{art}<small>{day}</small><strong>{heading}</strong></div>'
+                       f'<div class="ef-data">{items}</div><div class="ef-tip">'
+                       f'{img("site-mitchell-portret", "", sizes="40px")}<b>Mitchell Mak</b><p>{tip}</p></div></div></div>')
+    action = (btn("Plan je kennismaking", "kennismaken.html", "btn-red", "arrow-up-right") if coaching
+              else btn("Bekijk een voorbeeldweek", "coaching.html#voorbeeldweek"))
+    return f"""<section class="ef" data-dark id="everfit" aria-labelledby="ef-title">
+<div class="wrap ef-inner" data-rv>
+<div class="ef-intro"><p class="eyebrow">Online coaching met Everfit</p>
+<h2 id="ef-title">Jouw coach <br><em>in je zak.</em></h2>
+<p>Ik zet je plan klaar in Everfit. Jij houdt bij hoe het gaat. Samen bepalen we wat je volgende stap wordt.</p></div>
+<div class="ef-pick" role="radiogroup" aria-label="Bekijk een onderdeel van Everfit">{''.join(controls)}</div>
+<div class="ef-art" aria-hidden="true"></div>{''.join(screens)}
+<div class="ef-action">{action}</div><small class="ef-note">Voorbeeld van je coaching, geen echte appschermen.</small>
+</div></section>"""
+
+
+WEEK = section(f"""<div class="sec-h split" data-rv><div><p class="eyebrow">Voorbeeldweek</p>
+<h2 class="h2">Van drie trainingen <em>naar twee.</em></h2></div>
+<p class="sub">Stel dat je volgende week een extra avonddienst hebt. Zo passen we je plan in Everfit aan.</p></div>
+<ol class="steps ef-week">
+<li class="step"><span class="step-n">01</span><h3>Maandag</h3><p>Je noteert bij het bankdrukken 40 kilo. In de laatste set haal je acht herhalingen. Vorige week waren dat er zeven.</p></li>
+<li class="step"><span class="step-n">02</span><h3>Woensdag</h3><p>Je werkt laat. We kiezen een lunch die je vooraf kunt maken en een snelle maaltijd voor als je thuiskomt.</p></li>
+<li class="step"><span class="step-n">03</span><h3>Zondag</h3><p>Bij je check-in geef je aan dat je straks alleen dinsdag en vrijdag kunt trainen. Ik bekijk welke oefeningen je deze week hebt gedaan.</p></li>
+<li class="step"><span class="step-n">04</span><h3>Nieuwe week</h3><p>In Everfit staan nu twee trainingen voor je hele lichaam. Je ziet meteen welke oefeningen je op dinsdag doet en met welk gewicht je begint.</p></li>
+</ol>""", sid="voorbeeldweek")
 
 
 def reviews_sec():
@@ -1094,10 +1114,11 @@ def coaching_page():
                       f'<h3>{t}</h3><p>{d}</p></li>' for i, (n, t, d) in enumerate(STAPPEN))
     krijgt = "".join(f'<li class="get">{icon(ic)}<span><b>{t}</b>{d}</span></li>' for ic, t, d in KRIJGT)
     wie = "".join(f'<li>{icon("check")}<span>{w}</span></li>' for w in VOOR_WIE)
-    return (phead("Online coaching", "Weet waar je <em>aan werkt.</em>",
-                  "Een trainingsschema dat past bij je doel en je dagen, een voedingsplan rond wat je graag eet, en "
-                  "check-ins waarin we samen bijsturen.",
-                  "studio-donker", "Mitchell Mak in de studio", meta="Een coachingstraject, geen pakketten")
+    return (phead("Online coaching met Mitchell Mak", "Een plan dat <em>met je meebeweegt.</em>",
+                  "Ik maak je schema voor de dagen waarop je kunt trainen. In Everfit volg ik je voortgang en "
+                  "na je check-in passen we je training en voeding aan waar dat nodig is.",
+                  "studio-donker", "Mitchell Mak in de studio", meta="Persoonlijke begeleiding via Everfit")
+            + everfit_sec(coaching=True)
             + section(f'<div class="sec-h split" data-rv><div><p class="eyebrow">Hoe het werkt</p>'
                       f'<h2 class="h2">Van bericht <em>naar plan.</em></h2></div>'
                       f'<p class="sub">Vier stappen. Je zit nergens aan vast voordat we elkaar hebben gesproken.</p>'
@@ -1107,8 +1128,7 @@ def coaching_page():
                       f'<p class="sub">Geen pakketten om uit te kiezen. We maken een plan dat bij jouw week past en '
                       f'sturen het onderweg bij.</p></div>'
                       f'<ul class="gets">{krijgt}</ul>', "sec sec-blue")
-            + everfit_sec("Je plan staat niet in een pdf die je kwijtraakt. Open Everfit voor je volgende training, "
-                          "houd je sets en gewichten bij en kijk terug op wat we in de check-ins bespraken.")
+            + WEEK
             + section(f'<div class="split-img"><div data-rv><p class="eyebrow">Voor wie</p>'
                       f'<h2 class="h2">Voor wie dit <em>bedoeld is.</em></h2>'
                       f'<p class="sub">Je hoeft geen doel te hebben dat op een podium eindigt. De meeste mensen die '

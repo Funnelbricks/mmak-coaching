@@ -425,25 +425,6 @@
   }
 
   /* ---------- horizontal scroll rows ---------- */
-  document.querySelectorAll('.app-in').forEach(function (app) {
-    var phones = app.querySelectorAll('.phone');
-    var buttons = [];
-    app.querySelectorAll('.app-list li > span').forEach(function (label, i) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('aria-pressed', 'false');
-      label.replaceWith(button);
-      button.append(label);
-      buttons.push(button);
-      button.addEventListener('click', function () {
-        buttons.forEach(function (item, index) {
-          item.setAttribute('aria-pressed', String(i === index));
-          phones[index].classList.toggle('selected', i === index);
-        });
-        phones[i].scrollIntoView({block:'nearest', inline:'center', behavior:reduce ? 'auto' : 'smooth'});
-      });
-    });
-  });
 
   var gallery = document.querySelector('.showcase .row');
   if (gallery) {

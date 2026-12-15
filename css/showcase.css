@@ -60,9 +60,7 @@ section.meet .wrap>*{border-radius:var(--rad);background:var(--black)}section.me
 section.meet p{max-width:32ch;margin:1.6em auto 2em}section.meet img{width:100%;height:100%;max-height:46vw;object-fit:cover;object-position:50% 28%;filter:grayscale(1)}
 .site-foot{margin:0;border-radius:0;box-shadow:none}.giant{font-size:14.2vw;white-space:nowrap;text-align:center;text-transform:uppercase;padding-bottom:3vw;letter-spacing:-.035em}
 .calc-band,.panel,.res{border-radius:var(--rad)}.calc-pill{border-radius:16px}
-.app-list button{color:inherit;text-align:left;background:none;border:0;font:inherit;cursor:pointer;padding:0}
-.app-list button[aria-pressed=true] b{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:3px;text-underline-offset:5px}
-.phones .selected{outline:3px solid var(--blue);outline-offset:3px}
+
 @media(max-width:1020px){.nav-links{max-height:100dvh;overflow:auto}.nav-r .btn{display:flex;font-size:14px;padding:12px 16px}.nav .logo strong{font-size:30px}.stage-art img{height:auto;width:61vw;top:12%;left:75%}.stage h1{font-size:9.2vw}.stage-proof a{font-size:12px;gap:12px;padding:13px 15px}}
 @media(max-width:760px){
 .stage{min-height:max(660px,98svh);padding:0 0 59px;grid-template-rows:1fr auto}
@@ -86,7 +84,7 @@ section.meet .wrap{grid-template-columns:1fr;gap:10px}section.meet .wrap>div{pad
 .stage h1 b{animation:lift .86s var(--ease) backwards}.stage h1 span+span b{animation-delay:.14s}
 .stage-art img,.phead-bg img{animation:focus-in 1.25s var(--ease) backwards;transform-origin:50% 20%}
 .stage-proof,.stage-copy .kick{animation:focus-in .7s .5s var(--ease) backwards}
-.showcase .row a:hover img{transform:scale(1.07)}.phone{transition:translate .4s var(--ease)}.phones .selected{translate:0 -8px}
+.showcase .row a:hover img{transform:scale(1.07)}
 @supports(animation-timeline:view()){
 .stage-art{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
 .showcase .row a,section.meet img,main .sec h2{animation:rise linear backwards;animation-timeline:view();animation-range:entry 0% entry 55%}
