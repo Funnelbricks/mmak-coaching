@@ -10,8 +10,13 @@
     if (!to || reduce) return;
     e.preventDefault();
     var from = window.scrollY;
-    var dist = to.getBoundingClientRect().top - (parseFloat(getComputedStyle(to).scrollMarginTop) || 0);
-    var dur = 1600, t0 = null;
+    // land with the card row centred in view (not just the section top), so you see where you went
+    // land with the cards in view: heading + cards centred when they fit, otherwise the card row centred
+    var row = to.querySelector('.row') || to, head = to.querySelector('.row-head h2') || row;
+    var top = head.getBoundingClientRect().top, bot = row.getBoundingClientRect().bottom, room = innerHeight - 80;
+    var dist = bot - top <= room ? top - 80 - (room - (bot - top)) / 2
+                                 : row.getBoundingClientRect().top - Math.max(70, (innerHeight - row.offsetHeight) / 2);
+    var dur = 1800, t0 = null;
     var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
     var stop = function () { t0 = -1; };
     window.addEventListener('wheel', stop, { once: true, passive: true });

@@ -15,7 +15,7 @@ h1,h2,.h2,.giant{font-family:var(--display);font-weight:400;line-height:1.08;let
 .nav-links a{color:white;border:0;padding:11px clamp(10px,1.15vw,24px);border-radius:var(--round);transition:.25s}
 .nav-links a:is(:hover,[aria-current]){background:white;color:var(--black)}
 }
-.stage{isolation:isolate;position:relative;overflow:hidden;min-height:max(640px,98svh);display:grid;grid-template-rows:1fr auto;padding:96px 0 84px;background:var(--black)}
+.stage{isolation:isolate;position:relative;overflow:hidden;min-height:max(640px,calc(100svh + 8px));display:grid;grid-template-rows:1fr auto;padding:96px 0 84px;background:var(--black)}
 .stage:before,.stage:after,.stage-art{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
 .stage:before{background:center 45%/cover url(img/podium-publiek.webp);filter:grayscale(1) blur(8px);opacity:.38;scale:1.05}
 .stage-art{background:radial-gradient(ellipse 42% 60% at 73% 45%,rgba(89,203,244,.32),transparent),linear-gradient(90deg,rgba(0,0,0,.92),transparent 82%)}
@@ -63,7 +63,7 @@ section.meet p{max-width:32ch;margin:1.6em auto 2em}section.meet img{width:100%;
 
 @media(max-width:1020px){.nav-links{max-height:100dvh;overflow:auto}.nav-r .btn{display:flex;font-size:14px;padding:12px 16px}.nav .logo strong{font-size:30px}.stage-art img{height:auto;width:61vw;top:12%;left:75%}.stage h1{font-size:9.2vw}.stage-proof a{font-size:12px;gap:12px;padding:13px 15px}}
 @media(max-width:760px){
-.stage{min-height:max(660px,98svh);padding:0 0 59px;grid-template-rows:1fr auto}
+.stage{min-height:max(660px,calc(100svh + 10px));padding:0 0 59px;grid-template-rows:1fr auto}
 .stage-art img{height:99%;width:auto;top:6%;left:59%}.stage-art{background:radial-gradient(ellipse at 68% 28%,rgba(89,203,244,.3),transparent 64%)}
 .stage:after{background:linear-gradient(transparent 24%,rgba(0,0,0,.58) 54%,rgba(0,0,0,.96) 92%)}
 .stage-copy{align-self:end;padding:0 0 26px}.stage-copy p{margin-bottom:10px;font-size:15px}
